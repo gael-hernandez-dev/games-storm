@@ -1,22 +1,24 @@
-import 'dotenv/config'
-const express = require('express');
-const cors = require('cors');
+import express from 'express';
+import cors from 'cors';
+import 'dotenv/config';
+import productosRoutes from './src/routes/productos.routes.js';
+import { db } from './src/config/conexion_db.js';
+
 const app = express();
-const productosRoutes = require('./src/routes/productos.routes')
-
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`Servidor corriendo en http://localhost:${PORT}`);
-});
-
-db.connect((error) => {
-    if (error) {
-        console.log("Error al conectar la base de datos");
-    } else {
-        console.log("Base de datos conectada");
-    }
-});
 
 app.use(cors());
 app.use(express.json());
+
+// Rutas
 app.use('/api/productos', productosRoutes);
+
+app.listen(PORT, async () => {
+  console.log(`Servidor corriendo en http://localhost:${PORT}`);
+  try {
+    await db.query('SELECT 1');
+    console.log('Base de datos conectada');
+  } catch (error) {
+    console.error('Error al conectar la base de datos:', error.message);
+  }
+});
