@@ -86,7 +86,7 @@ class GamesStormHandler(SimpleHTTPRequestHandler):
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
     servidor = ThreadingHTTPServer(("127.0.0.1", 8000), GamesStormHandler)
-    print("GamesStorm local: http://127.0.0.1:8000/Catalogo.html")
+    print("GamesStorm local: http://127.0.0.1:8000/pages/Catalogo.html")
     try:
         servidor.serve_forever()
     except KeyboardInterrupt:

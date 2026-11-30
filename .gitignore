@@ -1,11 +1,14 @@
 node_modules/
 
-.env
-.env.local
 .venv/
-venv/
-env/
-pycache/
+.env.*
+!.env.example
+
+__.env
+.env.*
+!.env.example
+
+pycache__/
 *.pyc
 
 .vscode/
