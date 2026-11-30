@@ -1,0 +1,334 @@
+/* Presentación del perfil invitado sobre la paleta compartida del catálogo. */
+.perfil-pagina {
+    width: min(1120px, 90%);
+    min-height: calc(100vh - 150px);
+    padding: 48px 0 76px;
+    margin: 0 auto;
+}
+
+.encabezado-perfil {
+    margin-bottom: 28px;
+}
+
+.encabezado-perfil h1,
+.aviso-invitado h2,
+.panel-perfil h2 {
+    margin: 0;
+    font-family: var(--fuente-titulos);
+}
+
+.encabezado-perfil h1 {
+    font-size: clamp(32px, 4vw, 46px);
+    letter-spacing: -0.05em;
+}
+
+.encabezado-perfil .texto-descripcion {
+    max-width: 600px;
+    line-height: 1.7;
+}
+
+/* La tarjeta principal explica por qué aún no se muestran datos personales. */
+.aviso-invitado {
+    display: flex;
+    align-items: flex-start;
+    gap: 22px;
+    padding: clamp(22px, 4vw, 36px);
+    border: 1px solid var(--color-borde);
+    border-radius: 12px;
+    background:
+        radial-gradient(ellipse at 100% 0, rgb(164 138 224 / 24%), transparent 58%),
+        var(--color-superficie);
+    box-shadow: 0 18px 48px rgb(34 17 74 / 16%);
+}
+
+.icono-invitado {
+    display: grid;
+    width: 58px;
+    height: 58px;
+    flex: 0 0 58px;
+    place-items: center;
+    border: 1px solid var(--color-borde);
+    border-radius: 50%;
+    background: rgb(231 223 247 / 10%);
+    color: var(--color-1);
+    font-size: 30px;
+}
+
+.contenido-invitado {
+    max-width: 700px;
+}
+
+.contenido-invitado .texto-etiqueta {
+    margin-top: 2px;
+}
+
+.aviso-invitado h2 {
+    font-size: clamp(20px, 2.5vw, 27px);
+}
+
+.aviso-invitado p:not(.texto-etiqueta) {
+    margin: 10px 0 0;
+    color: rgb(231 223 247 / 78%);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.acciones-invitado {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 11px;
+    margin-top: 22px;
+}
+
+.boton-perfil {
+    display: inline-flex;
+    min-height: 43px;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: background 150ms ease, border-color 150ms ease;
+}
+
+.boton-perfil-principal {
+    background: var(--color-1);
+    color: var(--color-5);
+}
+
+.boton-perfil-principal:hover {
+    background: var(--color-2);
+}
+
+.boton-perfil-secundario {
+    border-color: var(--color-borde);
+    background: rgb(34 17 74 / 15%);
+    color: var(--color-1);
+}
+
+.boton-perfil-secundario:hover {
+    border-color: var(--color-2);
+    background: rgb(231 223 247 / 8%);
+}
+
+.secciones-perfil {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 22px;
+}
+
+.panel-perfil {
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid var(--color-borde);
+    border-radius: 10px;
+    background: var(--color-superficie);
+}
+
+.panel-pedidos {
+    grid-column: 1 / -1;
+}
+
+.encabezado-panel-perfil {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 18px;
+}
+
+.icono-panel-perfil {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    place-items: center;
+    border: 1px solid var(--color-borde);
+    border-radius: 8px;
+    background: rgb(231 223 247 / 8%);
+    color: var(--color-2);
+    font-size: 20px;
+}
+
+.encabezado-panel-perfil .texto-etiqueta {
+    margin: 0 0 3px;
+    font-size: 9px;
+}
+
+.panel-perfil h2 {
+    font-size: 18px;
+}
+
+/* Atenúa los datos de muestra: no se consulta ni expone información del usuario invitado. */
+.bloqueado {
+    opacity: 0.62;
+}
+
+.datos-perfil {
+    display: grid;
+    gap: 0;
+    margin: 0;
+}
+
+.datos-perfil > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--color-borde);
+    font-size: 11px;
+}
+
+.datos-perfil dt {
+    color: var(--color-2);
+    font-weight: 600;
+}
+
+.datos-perfil dd {
+    margin: 0;
+    color: var(--color-1);
+    text-align: right;
+}
+
+.nota-bloqueada {
+    margin: 14px 0 0;
+    color: rgb(231 223 247 / 70%);
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.estado-vacio {
+    display: grid;
+    min-height: 98px;
+    align-content: center;
+    justify-items: center;
+    gap: 6px;
+    padding: 14px;
+    border: 1px dashed var(--color-borde);
+    border-radius: 7px;
+    color: rgb(231 223 247 / 78%);
+    text-align: center;
+    font-size: 11px;
+}
+
+.estado-vacio p {
+    margin: 0;
+}
+
+.icono-estado-vacio {
+    color: var(--color-2);
+    font-size: 22px;
+}
+
+.enlace-bloqueado {
+    display: inline-flex;
+    gap: 8px;
+    margin-top: 14px;
+    color: var(--color-2);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.enlace-bloqueado:hover {
+    color: var(--color-1);
+    text-decoration: underline;
+}
+
+.tabla-pedidos {
+    overflow-x: auto;
+    border: 1px solid var(--color-borde);
+    border-radius: 7px;
+}
+
+.tabla-pedidos table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.tabla-pedidos th,
+.tabla-pedidos td {
+    padding: 13px 15px;
+    border-bottom: 1px solid var(--color-borde);
+    font-size: 11px;
+}
+
+.tabla-pedidos th {
+    color: var(--color-2);
+    font-weight: 700;
+}
+
+.tabla-pedidos td {
+    color: rgb(231 223 247 / 78%);
+    text-align: center;
+}
+
+.tabla-pedidos tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.pie-perfil {
+    padding-right: max(5%, calc((100% - 1120px) / 2));
+    padding-left: max(5%, calc((100% - 1120px) / 2));
+}
+
+.pie-perfil a {
+    color: var(--color-1);
+}
+
+@media (max-width: 700px) {
+    .perfil-pagina {
+        padding-top: 38px;
+    }
+
+    .secciones-perfil {
+        grid-template-columns: 1fr;
+    }
+
+    .panel-pedidos {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .perfil-pagina {
+        width: calc(100% - 32px);
+        padding-top: 30px;
+    }
+
+    .aviso-invitado {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .acciones-invitado {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .boton-perfil {
+        width: 100%;
+    }
+
+    .panel-perfil {
+        padding: 18px 15px;
+    }
+
+    .datos-perfil > div {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .datos-perfil dd {
+        text-align: left;
+    }
+
+    .tabla-pedidos th,
+    .tabla-pedidos td {
+        padding: 11px 9px;
+        font-size: 10px;
+    }
+}
