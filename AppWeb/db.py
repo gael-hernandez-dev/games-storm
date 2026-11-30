@@ -5,11 +5,11 @@ from pathlib import Path
 
 # Configuración local de conexión usada por el servidor de la aplicación.
 DB_CONFIG = {
-    "host": "localhost",
-    "port": 3306,
-    "database": "bdgamestorm",
-    "user": "root",
-    "password": "Demy13guapo-sql",
+    "host": "",
+    "port": ,
+    "database": "",
+    "user": "",
+    "password": "",
 }
 
 # Las imágenes se sirven solo si pertenecen a la carpeta de la aplicación.
