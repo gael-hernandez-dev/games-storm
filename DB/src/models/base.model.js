@@ -1,6 +1,6 @@
 import { db } from "../config/conexion_db.js";
 
-export class ModelBase {
+export class ModeloBase {
   constructor(tabla, columnaId) {
     this.tabla = tabla;
     this.columnaId = columnaId;

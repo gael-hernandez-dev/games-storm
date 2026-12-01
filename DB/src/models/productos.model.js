@@ -1,7 +1,7 @@
 import { db } from "../config/conexion_db.js";
-import { ModelBase } from "./base.model.js";
+import { ModeloBase } from "./base.model.js";
 
-class ProductoModel extends ModelBase {
+class ProductoModelo extends ModeloBase {
   constructor() {
     super("productos", "id_producto");
   }
@@ -59,4 +59,4 @@ class ProductoModel extends ModelBase {
   }
 }
 
-export const productoModel = new ProductoModel();
+export const productoModelo = new ProductoModelo();
