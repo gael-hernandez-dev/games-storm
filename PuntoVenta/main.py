@@ -20,25 +20,33 @@ class PuntoVentaWindow(QMainWindow):
         ruta_ui = os.path.join(os.path.dirname(__file__), "punto_venta.ui")
         uic.loadUi(ruta_ui, self)
 
+        self.caja_id = 1
+        self.numero_caja = 1
+        self.usuario_id = 1
+        self.metodos_pago = {"efectivo": 1, "tarjeta": 2}
+        self.contador_ventas = 1
+
         self.productos = [
-            {"sku": "GS-PS5-001", "nombre": "Spider-Man 2 (PS5)", "stock": 6, "precio": 1399},
-            {"sku": "GS-NSW-014", "nombre": "Zelda: Tears of the Kingdom", "stock": 4, "precio": 1299},
-            {"sku": "GS-PS5-031", "nombre": "Control DualSense Blanco", "stock": 9, "precio": 1499},
-            {"sku": "GS-NSW-045", "nombre": "Mario Kart 8 Deluxe", "stock": 2, "precio": 1199},
-            {"sku": "GS-XBX-022", "nombre": "Halo Infinite (Xbox)", "stock": 5, "precio": 999},
-            {"sku": "GS-DIG-102", "nombre": "Tarjeta PlayStation $500", "stock": 25, "precio": 500},
+            {"id_producto": 1, "nombre": "Spider-Man 2 (PS5)", "categoria": "PS5", "stock": 6, "precio": 1399.0, "estado": 1},
+            {"id_producto": 2, "nombre": "Zelda: Tears of the Kingdom", "categoria": "Nintendo Switch", "stock": 4, "precio": 1299.0, "estado": 1},
+            {"id_producto": 3, "nombre": "Control DualSense Blanco", "categoria": "Accesorios", "stock": 9, "precio": 1499.0, "estado": 1},
+            {"id_producto": 4, "nombre": "Mario Kart 8 Deluxe", "categoria": "Nintendo Switch", "stock": 2, "precio": 1199.0, "estado": 1},
+            {"id_producto": 5, "nombre": "Halo Infinite (Xbox)", "categoria": "Xbox", "stock": 5, "precio": 999.0, "estado": 1},
+            {"id_producto": 6, "nombre": "Tarjeta PlayStation $500", "categoria": "Tarjetas", "stock": 25, "precio": 500.0, "estado": 1},
         ]
 
         self.carrito = {}
-        self.contador_folios = 1
 
+        self.lblSucursal.setText(f"Sucursal Centro · Caja #{self.numero_caja:02d}")
         self.configurar_tablas()
         self.conectar_eventos()
         self.cargar_productos()
 
     def configurar_tablas(self):
-        self.tblProductos.setColumnCount(5)
-        self.tblProductos.setHorizontalHeaderLabels(["SKU", "Producto", "Stock", "Precio", "Acción"])
+        self.tblProductos.setColumnCount(6)
+        self.tblProductos.setHorizontalHeaderLabels(
+            ["ID", "Producto", "Categoría", "Stock", "Precio", "Acción"]
+        )
         self.tblProductos.verticalHeader().setVisible(False)
         self.tblProductos.setEditTriggers(self.tblProductos.EditTrigger.NoEditTriggers)
         header_prod = self.tblProductos.horizontalHeader()
@@ -47,6 +55,7 @@ class PuntoVentaWindow(QMainWindow):
         header_prod.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
         header_prod.setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
         header_prod.setSectionResizeMode(4, QHeaderView.ResizeMode.ResizeToContents)
+        header_prod.setSectionResizeMode(5, QHeaderView.ResizeMode.ResizeToContents)
 
         self.tblCarrito.setColumnCount(4)
         self.tblCarrito.setHorizontalHeaderLabels(["Producto", "Cant.", "Subtotal", ""])
@@ -67,122 +76,183 @@ class PuntoVentaWindow(QMainWindow):
     def cargar_productos(self):
         filtro = self.txtBuscar.text().strip().lower()
         filtrados = [
-            p for p in self.productos
-            if filtro in p["nombre"].lower() or filtro in p["sku"].lower()
+            p
+            for p in self.productos
+            if p["estado"] == 1
+            and (
+                filtro in str(p["id_producto"]).lower()
+                or filtro in p["nombre"].lower()
+                or filtro in p["categoria"].lower()
+            )
         ]
 
         self.tblProductos.setRowCount(len(filtrados))
         for fila, prod in enumerate(filtrados):
             self.tblProductos.setRowHeight(fila, 42)
-            self.tblProductos.setItem(fila, 0, QTableWidgetItem(prod["sku"]))
+
+            item_id = QTableWidgetItem(str(prod["id_producto"]))
+            item_id.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+            self.tblProductos.setItem(fila, 0, item_id)
+
             self.tblProductos.setItem(fila, 1, QTableWidgetItem(prod["nombre"]))
+            self.tblProductos.setItem(fila, 2, QTableWidgetItem(prod["categoria"]))
 
             item_stock = QTableWidgetItem(str(prod["stock"]))
             item_stock.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-            self.tblProductos.setItem(fila, 2, item_stock)
+            self.tblProductos.setItem(fila, 3, item_stock)
 
-            self.tblProductos.setItem(fila, 3, QTableWidgetItem(f"${prod['precio']:,}"))
+            self.tblProductos.setItem(fila, 4, QTableWidgetItem(f"${prod['precio']:,.2f}"))
 
             btn_agregar = QPushButton("+ Agregar")
             btn_agregar.setEnabled(prod["stock"] > 0)
-            btn_agregar.clicked.connect(lambda checked, sku=prod["sku"]: self.agregar_al_carrito(sku))
-            self.tblProductos.setCellWidget(fila, 4, btn_agregar)
+            btn_agregar.clicked.connect(
+                lambda checked, pid=prod["id_producto"]: self.agregar_al_carrito(pid)
+            )
+            self.tblProductos.setCellWidget(fila, 5, btn_agregar)
 
-    def buscar_producto_por_sku(self, sku):
+    def buscar_producto_por_id(self, id_producto):
         for prod in self.productos:
-            if prod["sku"] == sku:
+            if prod["id_producto"] == id_producto:
                 return prod
         return None
 
-    def agregar_al_carrito(self, sku):
-        prod = self.buscar_producto_por_sku(sku)
+    def agregar_al_carrito(self, id_producto):
+        prod = self.buscar_producto_por_id(id_producto)
         if not prod or prod["stock"] <= 0:
             QMessageBox.warning(self, "Sin stock", "Este producto ya no tiene existencias disponibles.")
             return
 
         prod["stock"] -= 1
-        if sku in self.carrito:
-            self.carrito[sku]["cantidad"] += 1
+        if id_producto in self.carrito:
+            self.carrito[id_producto]["cantidad"] += 1
         else:
-            self.carrito[sku] = {
+            self.carrito[id_producto] = {
                 "nombre": prod["nombre"],
-                "precio": prod["precio"],
+                "precio_unitario": prod["precio"],
                 "cantidad": 1,
             }
 
         self.cargar_productos()
         self.actualizar_carrito()
 
-    def quitar_del_carrito(self, sku):
-        if sku not in self.carrito:
+    def quitar_del_carrito(self, id_producto):
+        if id_producto not in self.carrito:
             return
 
-        prod = self.buscar_producto_por_sku(sku)
+        prod = self.buscar_producto_por_id(id_producto)
         if prod:
             prod["stock"] += 1
 
-        self.carrito[sku]["cantidad"] -= 1
-        if self.carrito[sku]["cantidad"] <= 0:
-            del self.carrito[sku]
+        self.carrito[id_producto]["cantidad"] -= 1
+        if self.carrito[id_producto]["cantidad"] <= 0:
+            del self.carrito[id_producto]
 
         self.cargar_productos()
         self.actualizar_carrito()
 
     def actualizar_carrito(self):
         self.tblCarrito.setRowCount(len(self.carrito))
-        total = 0
+        total = 0.0
 
-        for fila, (sku, item) in enumerate(self.carrito.items()):
+        for fila, (id_producto, item) in enumerate(self.carrito.items()):
             self.tblCarrito.setRowHeight(fila, 38)
-            subtotal = item["precio"] * item["cantidad"]
+            subtotal = item["precio_unitario"] * item["cantidad"]
             total += subtotal
 
             self.tblCarrito.setItem(fila, 0, QTableWidgetItem(item["nombre"]))
             item_cant = QTableWidgetItem(str(item["cantidad"]))
             item_cant.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
             self.tblCarrito.setItem(fila, 1, item_cant)
-            self.tblCarrito.setItem(fila, 2, QTableWidgetItem(f"${subtotal:,}"))
+            self.tblCarrito.setItem(fila, 2, QTableWidgetItem(f"${subtotal:,.2f}"))
 
             btn_quitar = QPushButton("×")
             btn_quitar.setMaximumWidth(32)
-            btn_quitar.clicked.connect(lambda checked, s=sku: self.quitar_del_carrito(s))
+            btn_quitar.clicked.connect(
+                lambda checked, pid=id_producto: self.quitar_del_carrito(pid)
+            )
             self.tblCarrito.setCellWidget(fila, 3, btn_quitar)
 
-        self.lblTotal.setText(f"${total:,} MXN")
+        self.lblTotal.setText(f"${total:,.2f} MXN")
 
     def generar_ticket(self):
         if not self.carrito:
-            QMessageBox.information(self, "Venta vacía", "Agrega al menos un producto antes de generar el ticket.")
+            QMessageBox.information(
+                self, "Venta vacía", "Agrega al menos un producto antes de generar el ticket."
+            )
             return
 
-        metodo = "Efectivo" if self.rbEfectivo.isChecked() else "Tarjeta"
-        folio = f"POS-{self.contador_folios:04d}"
-        fecha = datetime.now().strftime("%d/%m/%Y %H:%M")
+        if self.rbEfectivo.isChecked():
+            metodo_texto = "Efectivo"
+            metodo_pago_id = self.metodos_pago["efectivo"]
+        else:
+            metodo_texto = "Tarjeta"
+            metodo_pago_id = self.metodos_pago["tarjeta"]
+
+        total = sum(
+            item["precio_unitario"] * item["cantidad"] for item in self.carrito.values()
+        )
+        fecha_actual = datetime.now()
+        venta_id = self.contador_ventas
+
+        venta_data = {
+            "id_venta": venta_id,
+            "caja_id": self.caja_id,
+            "usuario_id": self.usuario_id,
+            "cliente_id": None,
+            "direccion_id": None,
+            "fecha_venta": fecha_actual,
+            "estado": "Completada",
+            "tipo_venta": "Fisica",
+            "total": total,
+        }
+
+        detalles_data = [
+            {
+                "venta_id": venta_id,
+                "producto_id": id_producto,
+                "cantidad": item["cantidad"],
+                "precio_unitario": item["precio_unitario"],
+            }
+            for id_producto, item in self.carrito.items()
+        ]
+
+        pago_data = {
+            "venta_id": venta_id,
+            "metodo_pago_id": metodo_pago_id,
+            "monto": total,
+            "referencia_externa": None,
+            "estado_pago": "Pagado",
+            "fecha_pago": fecha_actual,
+        }
 
         lineas = [
             "======== GAMESSTORM ========",
-            "Sucursal Centro · Caja #01",
-            f"Folio: {folio}",
-            f"Fecha: {fecha}",
-            f"Pago: {metodo}",
+            f"Sucursal Centro · Caja #{self.numero_caja:02d}",
+            f"Venta #{venta_data['id_venta']}",
+            f"Fecha: {venta_data['fecha_venta'].strftime('%d/%m/%Y %H:%M')}",
+            f"Pago: {metodo_texto} (ID {pago_data['metodo_pago_id']})",
             "----------------------------",
         ]
 
-        total = 0
-        for sku, item in self.carrito.items():
-            subtotal = item["precio"] * item["cantidad"]
-            total += subtotal
-            lineas.append(f"{item['cantidad']}x {item['nombre']} ({sku}) - ${subtotal:,}")
+        for detalle in detalles_data:
+            prod = self.buscar_producto_por_id(detalle["producto_id"])
+            nombre = prod["nombre"] if prod else f"Producto #{detalle['producto_id']}"
+            subtotal = detalle["precio_unitario"] * detalle["cantidad"]
+            lineas.append(
+                f"{detalle['cantidad']}x {nombre} (#{detalle['producto_id']}) - ${subtotal:,.2f}"
+            )
 
-        lineas.extend([
-            "----------------------------",
-            f"TOTAL: ${total:,} MXN",
-            "¡Gracias por tu compra!",
-        ])
+        lineas.extend(
+            [
+                "----------------------------",
+                f"TOTAL: ${venta_data['total']:,.2f} MXN",
+                "¡Gracias por tu compra!",
+            ]
+        )
 
-        QMessageBox.information(self, f"Ticket {folio}", "\n".join(lineas))
+        QMessageBox.information(self, f"Ticket Venta #{venta_id}", "\n".join(lineas))
 
-        self.contador_folios += 1
+        self.contador_ventas += 1
         self.carrito.clear()
         self.actualizar_carrito()
 
@@ -190,8 +260,8 @@ class PuntoVentaWindow(QMainWindow):
         if not self.carrito:
             return
 
-        for sku, item in self.carrito.items():
-            prod = self.buscar_producto_por_sku(sku)
+        for id_producto, item in self.carrito.items():
+            prod = self.buscar_producto_por_id(id_producto)
             if prod:
                 prod["stock"] += item["cantidad"]
 
