@@ -5,6 +5,7 @@ from PyQt6 import uic
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
     QApplication,
+    QDialog,
     QHeaderView,
     QMainWindow,
     QMessageBox,
@@ -13,16 +14,223 @@ from PyQt6.QtWidgets import (
 )
 
 
-class PuntoVentaWindow(QMainWindow):
+class LoginDialog(QDialog):
     def __init__(self):
+        super().__init__()
+
+        ruta_ui = os.path.join(os.path.dirname(__file__), "login.ui")
+        uic.loadUi(ruta_ui, self)
+
+        self.usuarios = [
+            {
+                "id_usuario": 1,
+                "nombre": "Derek",
+                "apellidos": "Rosales",
+                "correo": "empleado@gamesstorm.com",
+                "contra_hash": "1234",
+                "rol_id": 2,
+                "rol": "Empleado",
+            },
+            {
+                "id_usuario": 2,
+                "nombre": "Admin",
+                "apellidos": "GamesStorm",
+                "correo": "admin@gamesstorm.com",
+                "contra_hash": "admin123",
+                "rol_id": 1,
+                "rol": "Admin",
+            },
+        ]
+
+        self.cajas = [
+            {"id_caja": 1, "numero_caja": 1},
+            {"id_caja": 2, "numero_caja": 2},
+        ]
+
+        self.usuario_actual = None
+        self.caja_actual = None
+
+        for caja in self.cajas:
+            self.cmbCaja.addItem(f"Caja #{caja['numero_caja']:02d}", caja)
+
+        self.btnIniciar.clicked.connect(self.validar_login)
+        self.txtPassword.returnPressed.connect(self.validar_login)
+
+    def validar_login(self):
+        correo = self.txtCorreo.text().strip().lower()
+        password = self.txtPassword.text().strip()
+
+        if not correo or not password:
+            self.lblError.setText("Ingresa tu correo y contraseña.")
+            return
+
+        for usuario in self.usuarios:
+            if usuario["correo"].lower() == correo and usuario["contra_hash"] == password:
+                if usuario["rol"].lower() not in ("empleado", "admin", "administrador"):
+                    self.lblError.setText("Este rol no tiene permiso para usar el Punto de Venta.")
+                    return
+
+                self.usuario_actual = usuario
+                self.caja_actual = self.cmbCaja.currentData()
+                self.accept()
+                return
+
+        self.lblError.setText("Correo o contraseña incorrectos.")
+
+
+class TicketDialog(QDialog):
+    def __init__(self, venta_id, usuario, caja, carrito, metodo_texto, metodo_pago_id, total):
+        super().__init__()
+
+        ruta_ui = os.path.join(os.path.dirname(__file__), "ticket.ui")
+        uic.loadUi(ruta_ui, self)
+
+        self.venta_id = venta_id
+        self.usuario = usuario
+        self.caja = caja
+        self.carrito = carrito
+        self.metodo_texto = metodo_texto
+        self.metodo_pago_id = metodo_pago_id
+        self.total = total
+        self.fecha_actual = datetime.now()
+
+        self.venta_data = None
+        self.detalles_data = None
+        self.pago_data = None
+
+        self.configurar_vista()
+        self.btnCerrar.clicked.connect(self.reject)
+        self.btnConfirmar.clicked.connect(self.confirmar_venta)
+        self.txtPagoExtra.textChanged.connect(self.actualizar_cambio)
+
+    def configurar_vista(self):
+        lineas = [
+            "======== GAMESSTORM ========",
+            f"Caja #{self.caja['numero_caja']:02d}",
+            f"Atendió: {self.usuario['nombre']} {self.usuario['apellidos']} ({self.usuario['rol']})",
+            f"Venta #{self.venta_id}",
+            f"Fecha: {self.fecha_actual.strftime('%d/%m/%Y %H:%M')}",
+            f"Método de pago: {self.metodo_texto}",
+            "----------------------------",
+        ]
+
+        for id_producto, item in self.carrito.items():
+            subtotal = item["precio_unitario"] * item["cantidad"]
+            lineas.append(
+                f"{item['cantidad']}x {item['nombre']} (#{id_producto}) - ${subtotal:,.2f}"
+            )
+
+        lineas.extend(
+            [
+                "----------------------------",
+                f"TOTAL: ${self.total:,.2f} MXN",
+            ]
+        )
+
+        self.txtResumen.setPlainText("\n".join(lineas))
+
+        if self.metodo_texto == "Efectivo":
+            self.lblPagoExtra.setText("Monto recibido ($ MXN)")
+            self.txtPagoExtra.setPlaceholderText(f"Mínimo ${self.total:,.2f}")
+            self.txtPagoExtra.setText(f"{self.total:.2f}")
+            self.actualizar_cambio()
+        else:
+            self.lblPagoExtra.setText("Referencia externa (voucher / autorización)")
+            self.txtPagoExtra.setPlaceholderText("Ej. AUTH-849201")
+            self.lblCambio.setText("")
+
+    def actualizar_cambio(self):
+        if self.metodo_texto != "Efectivo":
+            return
+
+        texto = self.txtPagoExtra.text().strip()
+        try:
+            recibido = float(texto)
+            if recibido >= self.total:
+                cambio = recibido - self.total
+                self.lblCambio.setText(f"Cambio: ${cambio:,.2f} MXN")
+            else:
+                self.lblCambio.setText("El monto recibido es menor al total.")
+        except ValueError:
+            self.lblCambio.setText("Ingresa un monto válido.")
+
+    def confirmar_venta(self):
+        cliente_texto = self.txtClienteId.text().strip()
+        cliente_id = None
+        if cliente_texto:
+            if not cliente_texto.isdigit():
+                QMessageBox.warning(self, "Dato inválido", "El ID del cliente debe ser numérico.")
+                return
+            cliente_id = int(cliente_texto)
+
+        referencia_externa = None
+        if self.metodo_texto == "Efectivo":
+            try:
+                recibido = float(self.txtPagoExtra.text().strip())
+            except ValueError:
+                QMessageBox.warning(self, "Monto inválido", "Ingresa un monto recibido válido.")
+                return
+            if recibido < self.total:
+                QMessageBox.warning(
+                    self, "Monto insuficiente", "El monto recibido es menor al total a cobrar."
+                )
+                return
+        else:
+            referencia_externa = self.txtPagoExtra.text().strip()
+            if not referencia_externa:
+                QMessageBox.warning(
+                    self,
+                    "Referencia requerida",
+                    "Ingresa la referencia externa del pago con tarjeta.",
+                )
+                return
+
+        self.venta_data = {
+            "id_venta": self.venta_id,
+            "caja_id": self.caja["id_caja"],
+            "usuario_id": self.usuario["id_usuario"],
+            "cliente_id": cliente_id,
+            "direccion_id": None,
+            "fecha_venta": self.fecha_actual,
+            "estado": "Completada",
+            "tipo_venta": "Fisica",
+            "total": self.total,
+        }
+
+        self.detalles_data = [
+            {
+                "venta_id": self.venta_id,
+                "producto_id": id_producto,
+                "cantidad": item["cantidad"],
+                "precio_unitario": item["precio_unitario"],
+            }
+            for id_producto, item in self.carrito.items()
+        ]
+
+        self.pago_data = {
+            "venta_id": self.venta_id,
+            "metodo_pago_id": self.metodo_pago_id,
+            "monto": self.total,
+            "referencia_externa": referencia_externa,
+            "estado_pago": "Pagado",
+            "fecha_pago": self.fecha_actual,
+        }
+
+        self.accept()
+
+
+class PuntoVentaWindow(QMainWindow):
+    def __init__(self, usuario, caja):
         super().__init__()
 
         ruta_ui = os.path.join(os.path.dirname(__file__), "punto_venta.ui")
         uic.loadUi(ruta_ui, self)
 
-        self.caja_id = 1
-        self.numero_caja = 1
-        self.usuario_id = 1
+        self.usuario = usuario
+        self.caja = caja
+        self.caja_id = caja["id_caja"]
+        self.numero_caja = caja["numero_caja"]
+        self.usuario_id = usuario["id_usuario"]
         self.metodos_pago = {"efectivo": 1, "tarjeta": 2}
         self.contador_ventas = 1
 
@@ -37,7 +245,9 @@ class PuntoVentaWindow(QMainWindow):
 
         self.carrito = {}
 
-        self.lblSucursal.setText(f"Sucursal Centro · Caja #{self.numero_caja:02d}")
+        self.lblSucursal.setText(
+            f"Caja #{self.numero_caja:02d} · {self.usuario['nombre']} ({self.usuario['rol']})"
+        )
         self.configurar_tablas()
         self.conectar_eventos()
         self.cargar_productos()
@@ -191,70 +401,21 @@ class PuntoVentaWindow(QMainWindow):
         total = sum(
             item["precio_unitario"] * item["cantidad"] for item in self.carrito.values()
         )
-        fecha_actual = datetime.now()
-        venta_id = self.contador_ventas
 
-        venta_data = {
-            "id_venta": venta_id,
-            "caja_id": self.caja_id,
-            "usuario_id": self.usuario_id,
-            "cliente_id": None,
-            "direccion_id": None,
-            "fecha_venta": fecha_actual,
-            "estado": "Completada",
-            "tipo_venta": "Fisica",
-            "total": total,
-        }
-
-        detalles_data = [
-            {
-                "venta_id": venta_id,
-                "producto_id": id_producto,
-                "cantidad": item["cantidad"],
-                "precio_unitario": item["precio_unitario"],
-            }
-            for id_producto, item in self.carrito.items()
-        ]
-
-        pago_data = {
-            "venta_id": venta_id,
-            "metodo_pago_id": metodo_pago_id,
-            "monto": total,
-            "referencia_externa": None,
-            "estado_pago": "Pagado",
-            "fecha_pago": fecha_actual,
-        }
-
-        lineas = [
-            "======== GAMESSTORM ========",
-            f"Sucursal Centro · Caja #{self.numero_caja:02d}",
-            f"Venta #{venta_data['id_venta']}",
-            f"Fecha: {venta_data['fecha_venta'].strftime('%d/%m/%Y %H:%M')}",
-            f"Pago: {metodo_texto} (ID {pago_data['metodo_pago_id']})",
-            "----------------------------",
-        ]
-
-        for detalle in detalles_data:
-            prod = self.buscar_producto_por_id(detalle["producto_id"])
-            nombre = prod["nombre"] if prod else f"Producto #{detalle['producto_id']}"
-            subtotal = detalle["precio_unitario"] * detalle["cantidad"]
-            lineas.append(
-                f"{detalle['cantidad']}x {nombre} (#{detalle['producto_id']}) - ${subtotal:,.2f}"
-            )
-
-        lineas.extend(
-            [
-                "----------------------------",
-                f"TOTAL: ${venta_data['total']:,.2f} MXN",
-                "¡Gracias por tu compra!",
-            ]
+        dialogo_ticket = TicketDialog(
+            self.contador_ventas,
+            self.usuario,
+            self.caja,
+            self.carrito,
+            metodo_texto,
+            metodo_pago_id,
+            total,
         )
 
-        QMessageBox.information(self, f"Ticket Venta #{venta_id}", "\n".join(lineas))
-
-        self.contador_ventas += 1
-        self.carrito.clear()
-        self.actualizar_carrito()
+        if dialogo_ticket.exec() == QDialog.DialogCode.Accepted:
+            self.contador_ventas += 1
+            self.carrito.clear()
+            self.actualizar_carrito()
 
     def cancelar_venta(self):
         if not self.carrito:
@@ -272,6 +433,9 @@ class PuntoVentaWindow(QMainWindow):
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
-    ventana = PuntoVentaWindow()
-    ventana.show()
-    sys.exit(app.exec())
+    login = LoginDialog()
+    if login.exec() == QDialog.DialogCode.Accepted:
+        ventana = PuntoVentaWindow(login.usuario_actual, login.caja_actual)
+        ventana.show()
+        sys.exit(app.exec())
+    sys.exit(0)

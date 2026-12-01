@@ -89,6 +89,12 @@ QPushButton#btnCancelar {
 }
 QPushButton#btnCancelar:hover {
     background-color: #F1F3F5;
+}
+QMessageBox {
+    background-color: #FFFFFF;
+}
+QMessageBox QLabel {
+    color: #212529;
 }</string>
   </property>
   <widget class="QWidget" name="centralwidget">
