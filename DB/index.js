@@ -1,13 +1,14 @@
+import 'dotenv/config';
 import { db } from './src/config/conexion_db.js';
 import express from 'express';
 import cors from 'cors';
-import 'dotenv/config';
 import productosRoutes from './src/routes/productos.routes.js';
 import authRoutes from './src/routes/auth.routes.js';
 import catalogosRoutes from './src/routes/catalogos.routes.js';
 import usuariosRoutes from './src/routes/usuarios.routes.js';
 import clientesRoutes from './src/routes/clientes.routes.js';
 import carritoRoutes from './src/routes/carrito.routes.js';
+import pagosRoutes from './src/routes/pagos.routes.js';
 import ventasRoutes from './src/routes/ventas.routes.js';
 import direccionesRoutes from './src/routes/direcciones.routes.js';
 import { rutaNoEncontrada, manejadorErrores } from './src/middlewares/error.middleware.js';
@@ -19,6 +20,8 @@ app.use(cors());
 app.use(express.json());
 
 // Rutas
+app.use('/api/direcciones', direccionesRoutes);
+app.use('/api/pagos', pagosRoutes);
 app.use('/api/productos', productosRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/catalogos', catalogosRoutes);
