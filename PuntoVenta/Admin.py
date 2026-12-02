@@ -4,10 +4,10 @@ import os
 from PyQt6 import uic
 from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QDialog, QFormLayout, QLineEdit,
-    QComboBox, QSpinBox, QDialogButtonBox, QMessageBox,
+    QComboBox, QSpinBox, QDoubleSpinBox, QDialogButtonBox, QMessageBox,
     QTableWidgetItem, QAbstractItemView, QHeaderView, QFileDialog
 )
-
+from db_config import DB
 
 DIALOG_STYLE = """
 QDialog {
@@ -19,7 +19,7 @@ QLabel {
     font-weight: 600;
     font-size: 13px;
 }
-QLineEdit, QComboBox, QSpinBox {
+QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox {
     background-color: #ffffff;
     border: 1px solid #C6B4EE;
     border-radius: 5px;
@@ -27,7 +27,7 @@ QLineEdit, QComboBox, QSpinBox {
     color: #2A1A5E;
     font-size: 13px;
 }
-QLineEdit:focus, QComboBox:focus, QSpinBox:focus {
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus {
     border: 2px solid #7B5FD1;
 }
 QPushButton {
@@ -43,7 +43,6 @@ QPushButton:hover {
 }
 """
 
-
 class ProductoDialog(QDialog):
     def __init__(self, parent=None, datos=None):
         super().__init__(parent)
@@ -52,30 +51,32 @@ class ProductoDialog(QDialog):
         self.setStyleSheet(DIALOG_STYLE)
 
         layout = QFormLayout(self)
-        self.txt_sku = QLineEdit()
         self.txt_nombre = QLineEdit()
+        self.txt_descripcion = QLineEdit()
         self.cmb_categoria = QComboBox()
-        self.cmb_categoria.addItems([
-            "PlayStation 5", "Accesorios PS5", "Nintendo Switch",
-            "Xbox", "Tarjetas Digitales"
-        ])
+        
+        # Cargar categorías reales
+        categorias = DB.query("SELECT id_categoria, categoria FROM categorias")
+        for cat in categorias:
+            self.cmb_categoria.addItem(cat['categoria'], cat['id_categoria'])
+
         self.spn_stock = QSpinBox()
         self.spn_stock.setRange(0, 9999)
-        self.spn_precio = QSpinBox()
-        self.spn_precio.setRange(1, 99999)
+        self.spn_precio = QDoubleSpinBox()
+        self.spn_precio.setRange(0, 99999.99)
         self.spn_precio.setPrefix("$")
 
         if datos:
-            self.txt_sku.setText(datos["sku"])
-            self.txt_nombre.setText(datos["nombre"])
-            idx = self.cmb_categoria.findText(datos["categoria"])
+            self.txt_nombre.setText(datos.get("nombre", ""))
+            self.txt_descripcion.setText(datos.get("descripcion", ""))
+            idx = self.cmb_categoria.findText(datos.get("categoria", ""))
             if idx >= 0:
                 self.cmb_categoria.setCurrentIndex(idx)
-            self.spn_stock.setValue(datos["stock"])
-            self.spn_precio.setValue(datos["precio"])
+            self.spn_stock.setValue(int(datos.get("stock", 0)))
+            self.spn_precio.setValue(float(datos.get("precio", 0)))
 
-        layout.addRow("SKU:", self.txt_sku)
-        layout.addRow("Producto:", self.txt_nombre)
+        layout.addRow("Nombre:", self.txt_nombre)
+        layout.addRow("Descripción:", self.txt_descripcion)
         layout.addRow("Categoría:", self.cmb_categoria)
         layout.addRow("Stock:", self.spn_stock)
         layout.addRow("Precio (MXN):", self.spn_precio)
@@ -88,58 +89,52 @@ class ProductoDialog(QDialog):
         layout.addRow(botones)
 
     def validar_y_aceptar(self):
-        if not self.txt_sku.text().strip() or not self.txt_nombre.text().strip():
-            QMessageBox.warning(self, "Campos vacíos", "El SKU y el nombre del producto son obligatorios.")
+        if not self.txt_nombre.text().strip():
+            QMessageBox.warning(self, "Campos vacíos", "El nombre del producto es obligatorio.")
             return
         self.accept()
 
     def obtener_datos(self):
-        stock = self.spn_stock.value()
-        estado = "Sin stock" if stock == 0 else ("Stock bajo" if stock <= 4 else "Disponible")
         return {
-            "sku": self.txt_sku.text().strip().upper(),
             "nombre": self.txt_nombre.text().strip(),
-            "categoria": self.cmb_categoria.currentText(),
-            "stock": stock,
+            "descripcion": self.txt_descripcion.text().strip(),
+            "categoria_id": self.cmb_categoria.currentData(),
+            "stock": self.spn_stock.value(),
             "precio": self.spn_precio.value(),
-            "estado": estado,
         }
-
 
 class VendedorDialog(QDialog):
     def __init__(self, parent=None, datos=None):
         super().__init__(parent)
-        self.setWindowTitle("Editar vendedor" if datos else "Nuevo vendedor")
+        self.setWindowTitle("Editar usuario" if datos else "Nuevo usuario")
         self.setMinimumWidth(360)
         self.setStyleSheet(DIALOG_STYLE)
 
         layout = QFormLayout(self)
-        self.txt_id = QLineEdit()
         self.txt_nombre = QLineEdit()
-        self.cmb_caja = QComboBox()
-        self.cmb_caja.addItems(["Caja #01", "Caja #02", "Caja #03", "Sin asignar"])
-        self.cmb_turno = QComboBox()
-        self.cmb_turno.addItems(["Matutino", "Vespertino", "Fines de semana"])
-        self.cmb_estado = QComboBox()
-        self.cmb_estado.addItems(["Activo", "Descanso", "Inactivo"])
+        self.txt_apellidos = QLineEdit()
+        self.txt_correo = QLineEdit()
+        self.txt_password = QLineEdit()
+        self.txt_password.setPlaceholderText("Password")
+        
+        self.cmb_rol = QComboBox()
+        roles = DB.query("SELECT id_rol, rol FROM roles")
+        for r in roles:
+            self.cmb_rol.addItem(r['rol'], r['id_rol'])
 
         if datos:
-            self.txt_id.setText(datos["id"])
-            self.txt_nombre.setText(datos["nombre"])
-            for combo, clave in [
-                (self.cmb_caja, "caja"),
-                (self.cmb_turno, "turno"),
-                (self.cmb_estado, "estado"),
-            ]:
-                idx = combo.findText(datos[clave])
-                if idx >= 0:
-                    combo.setCurrentIndex(idx)
+            self.txt_nombre.setText(datos.get("nombre", ""))
+            self.txt_apellidos.setText(datos.get("apellidos", ""))
+            self.txt_correo.setText(datos.get("correo", ""))
+            idx = self.cmb_rol.findText(datos.get("rol", ""))
+            if idx >= 0:
+                self.cmb_rol.setCurrentIndex(idx)
 
-        layout.addRow("ID:", self.txt_id)
-        layout.addRow("Nombre completo:", self.txt_nombre)
-        layout.addRow("Caja asignada:", self.cmb_caja)
-        layout.addRow("Turno:", self.cmb_turno)
-        layout.addRow("Estado:", self.cmb_estado)
+        layout.addRow("Nombre:", self.txt_nombre)
+        layout.addRow("Apellidos:", self.txt_apellidos)
+        layout.addRow("Correo:", self.txt_correo)
+        layout.addRow("Password:", self.txt_password)
+        layout.addRow("Rol:", self.cmb_rol)
 
         botones = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
@@ -149,20 +144,19 @@ class VendedorDialog(QDialog):
         layout.addRow(botones)
 
     def validar_y_aceptar(self):
-        if not self.txt_id.text().strip() or not self.txt_nombre.text().strip():
-            QMessageBox.warning(self, "Campos vacíos", "El ID y el nombre son obligatorios.")
+        if not self.txt_nombre.text().strip() or not self.txt_correo.text().strip():
+            QMessageBox.warning(self, "Campos vacíos", "Nombre y correo son obligatorios.")
             return
         self.accept()
 
     def obtener_datos(self):
         return {
-            "id": self.txt_id.text().strip().upper(),
             "nombre": self.txt_nombre.text().strip(),
-            "caja": self.cmb_caja.currentText(),
-            "turno": self.cmb_turno.currentText(),
-            "estado": self.cmb_estado.currentText(),
+            "apellidos": self.txt_apellidos.text().strip(),
+            "correo": self.txt_correo.text().strip(),
+            "contra_hash": self.txt_password.text().strip(),
+            "rol_id": self.cmb_rol.currentData()
         }
-
 
 class AdminGamesStorm(QMainWindow):
     def __init__(self):
@@ -172,7 +166,7 @@ class AdminGamesStorm(QMainWindow):
 
         self.configurar_tablas()
         self.conectar_eventos()
-        self.actualizar_kpis()
+        self.cargar_datos_bd()
 
     def configurar_tablas(self):
         for tabla in (self.tblInventario, self.tblVendedores, self.tblVentas):
@@ -182,238 +176,195 @@ class AdminGamesStorm(QMainWindow):
             header.setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
 
     def conectar_eventos(self):
-        # Barra superior
-        self.btnCerrarSesion.clicked.connect(self.cerrar_sesion)
-
-        # Tab 1: Inventario
+        self.btnCerrarSesion.clicked.connect(self.close)
+        
+        # Inventario
         self.txtBuscarProducto.textChanged.connect(self.filtrar_inventario)
-        self.cmbFiltroCategoria.currentTextChanged.connect(self.filtrar_inventario)
         self.btnNuevoProducto.clicked.connect(self.agregar_producto)
         self.btnEditarProducto.clicked.connect(self.editar_producto)
         self.btnEliminarProducto.clicked.connect(self.eliminar_producto)
 
-        # Tab 2: Vendedores
-        self.txtBuscarVendedor.textChanged.connect(self.filtrar_vendedores)
-        self.btnNuevoVendedor.clicked.connect(self.agregar_vendedor)
-        self.btnEditarVendedor.clicked.connect(self.editar_vendedor)
-        self.btnDesactivarVendedor.clicked.connect(self.cambiar_estado_vendedor)
+        # Usuarios (Vendedores)
+        self.btnNuevoVendedor.clicked.connect(self.agregar_usuario)
+        self.btnEditarVendedor.clicked.connect(self.editar_usuario)
+        self.btnDesactivarVendedor.clicked.connect(self.eliminar_usuario)
 
-        # Tab 3: Ventas
+        # Ventas
         self.btnCorteCaja.clicked.connect(self.mostrar_corte_caja)
         self.btnExportarReporte.clicked.connect(self.exportar_reporte_csv)
 
-    # ---------- UTILIDADES ----------
-    def parsear_monto(self, texto):
-        limpio = texto.replace("$", "").replace(",", "").replace("MXN", "").strip()
-        try:
-            return int(float(limpio))
-        except ValueError:
-            return 0
+    def cargar_datos_bd(self):
+        self.cargar_inventario()
+        self.cargar_usuarios()
+        self.cargar_ventas()
+        self.actualizar_kpis()
 
     def actualizar_kpis(self):
-        # KPI 1: Ventas
-        total_ventas = 0
-        tickets = self.tblVentas.rowCount()
-        for fila in range(tickets):
-            item = self.tblVentas.item(fila, 5)
-            if item:
-                total_ventas += self.parsear_monto(item.text())
-        self.lblKpi1Val.setText(f"${total_ventas:,} MXN")
-        self.lblKpi1Sub.setText(f"{tickets} tickets registrados")
+        try:
+            # KPI 1: Ventas del día
+            ventas_hoy = DB.query("SELECT SUM(total) as total FROM venta WHERE DATE(fecha_venta) = CURDATE()", fetch_one=True)
+            tickets_hoy = DB.query("SELECT COUNT(*) as count FROM venta WHERE DATE(fecha_venta) = CURDATE()", fetch_one=True)
+            monto = ventas_hoy['total'] if ventas_hoy['total'] else 0
+            self.lblKpi1Val.setText(f"${monto:,.2f} MXN")
+            self.lblKpi1Sub.setText(f"{tickets_hoy['count']} tickets hoy")
 
-        # KPI 2 y 3: Inventario y stock bajo
-        total_unidades = 0
-        stock_bajo = 0
-        skus = self.tblInventario.rowCount()
-        for fila in range(skus):
-            item_stock = self.tblInventario.item(fila, 3)
-            if item_stock:
-                unidades = int(item_stock.text())
-                total_unidades += unidades
-                if unidades <= 4:
-                    stock_bajo += 1
-        self.lblKpi2Val.setText(f"{total_unidades} unidades")
-        self.lblKpi2Sub.setText(f"{skus} SKUs activos en catálogo")
-        self.lblKpi3Val.setText(f"{stock_bajo} productos")
+            # KPI 2: Stock total
+            stock = DB.query("SELECT SUM(stock) as total, COUNT(*) as skus FROM productos", fetch_one=True)
+            self.lblKpi2Val.setText(f"{stock['total'] if stock['total'] else 0} unidades")
+            self.lblKpi2Sub.setText(f"{stock['skus']} SKUs activos")
 
-        # KPI 4: Vendedores
-        activos = 0
-        total_vendedores = self.tblVendedores.rowCount()
-        for fila in range(total_vendedores):
-            item_estado = self.tblVendedores.item(fila, 5)
-            if item_estado and item_estado.text().strip().lower() == "activo":
-                activos += 1
-        self.lblKpi4Val.setText(f"{activos} en turno")
-        self.lblKpi4Sub.setText(f"{total_vendedores} registrados en sucursal")
+            # KPI 3: Stock bajo
+            bajo = DB.query("SELECT COUNT(*) as count FROM productos WHERE stock <= 4", fetch_one=True)
+            self.lblKpi3Val.setText(f"{bajo['count']} productos")
 
-    # ---------- INVENTARIO ----------
+            # KPI 4: Usuarios
+            users = DB.query("SELECT COUNT(*) as count FROM usuarios", fetch_one=True)
+            self.lblKpi4Val.setText(f"{users['count']} registrados")
+        except Exception as e:
+            print(f"Error actualizando KPIs: {e}")
+
+    def cargar_inventario(self):
+        sql = """
+            SELECT p.id_producto, p.nombre, c.categoria, p.stock, p.precio, p.estado
+            FROM productos p
+            JOIN categorias c ON p.categoria_id = c.id_categoria
+        """
+        productos = DB.query(sql)
+        self.tblInventario.setRowCount(len(productos))
+        for r, p in enumerate(productos):
+            self.tblInventario.setItem(r, 0, QTableWidgetItem(str(p['id_producto'])))
+            self.tblInventario.setItem(r, 1, QTableWidgetItem(p['nombre']))
+            self.tblInventario.setItem(r, 2, QTableWidgetItem(p['categoria']))
+            self.tblInventario.setItem(r, 3, QTableWidgetItem(str(p['stock'])))
+            self.tblInventario.setItem(r, 4, QTableWidgetItem(f"${p['precio']:,.2f}"))
+            estado = "Disponible" if p['stock'] > 4 else ("Bajo stock" if p['stock'] > 0 else "Agotado")
+            self.tblInventario.setItem(r, 5, QTableWidgetItem(estado))
+
     def filtrar_inventario(self):
-        texto = self.txtBuscarProducto.text().strip().lower()
-        categoria = self.cmbFiltroCategoria.currentText()
-
-        for fila in range(self.tblInventario.rowCount()):
-            sku = self.tblInventario.item(fila, 0).text().lower()
-            prod = self.tblInventario.item(fila, 1).text().lower()
-            cat = self.tblInventario.item(fila, 2).text()
-
-            coincide_texto = texto in sku or texto in prod or texto in cat.lower()
-            coincide_cat = (categoria == "Todas las categorías") or (categoria.lower() in cat.lower())
-            self.tblInventario.setRowHidden(fila, not (coincide_texto and coincide_cat))
+        texto = self.txtBuscarProducto.text().lower()
+        for r in range(self.tblInventario.rowCount()):
+            nombre = self.tblInventario.item(r, 1).text().lower()
+            self.tblInventario.setRowHidden(r, texto not in nombre)
 
     def agregar_producto(self):
         dialog = ProductoDialog(self)
         if dialog.exec() == QDialog.DialogCode.Accepted:
             d = dialog.obtener_datos()
-            fila = self.tblInventario.rowCount()
-            self.tblInventario.insertRow(fila)
-            valores = [d["sku"], d["nombre"], d["categoria"], str(d["stock"]), f"${d['precio']:,}", d["estado"]]
-            for col, val in enumerate(valores):
-                self.tblInventario.setItem(fila, col, QTableWidgetItem(val))
-            self.actualizar_kpis()
+            sql = "INSERT INTO productos (nombre, categoria_id, stock, precio) VALUES (%s, %s, %s, %s)"
+            DB.execute(sql, (d['nombre'], d['categoria_id'], d['stock'], d['precio']))
+            self.cargar_datos_bd()
 
     def editar_producto(self):
-        fila = self.tblInventario.currentRow()
-        if fila < 0:
-            QMessageBox.information(self, "Seleccionar producto", "Selecciona un producto de la tabla para editarlo.")
-            return
-
-        datos_actuales = {
-            "sku": self.tblInventario.item(fila, 0).text(),
-            "nombre": self.tblInventario.item(fila, 1).text(),
-            "categoria": self.tblInventario.item(fila, 2).text(),
-            "stock": int(self.tblInventario.item(fila, 3).text()),
-            "precio": self.parsear_monto(self.tblInventario.item(fila, 4).text()),
-        }
-        dialog = ProductoDialog(self, datos_actuales)
+        row = self.tblInventario.currentRow()
+        if row < 0: return
+        id_prod = self.tblInventario.item(row, 0).text()
+        
+        sql = "SELECT p.*, c.categoria FROM productos p JOIN categorias c ON p.categoria_id = c.id_categoria WHERE id_producto = %s"
+        datos = DB.query(sql, (id_prod,), fetch_one=True)
+        
+        dialog = ProductoDialog(self, datos)
         if dialog.exec() == QDialog.DialogCode.Accepted:
             d = dialog.obtener_datos()
-            valores = [d["sku"], d["nombre"], d["categoria"], str(d["stock"]), f"${d['precio']:,}", d["estado"]]
-            for col, val in enumerate(valores):
-                self.tblInventario.setItem(fila, col, QTableWidgetItem(val))
-            self.actualizar_kpis()
+            sql = "UPDATE productos SET nombre=%s, categoria_id=%s, stock=%s, precio=%s WHERE id_producto=%s"
+            DB.execute(sql, (d['nombre'], d['categoria_id'], d['stock'], d['precio'], id_prod))
+            self.cargar_datos_bd()
 
     def eliminar_producto(self):
-        fila = self.tblInventario.currentRow()
-        if fila < 0:
-            QMessageBox.information(self, "Seleccionar producto", "Selecciona un producto de la tabla para eliminarlo.")
-            return
+        row = self.tblInventario.currentRow()
+        if row < 0: return
+        id_prod = self.tblInventario.item(row, 0).text()
+        if QMessageBox.question(self, "Eliminar", "¿Seguro?") == QMessageBox.StandardButton.Yes:
+            DB.execute("DELETE FROM productos WHERE id_producto = %s", (id_prod,))
+            self.cargar_datos_bd()
 
-        nombre = self.tblInventario.item(fila, 1).text()
-        resp = QMessageBox.question(
-            self, "Confirmar eliminación", f"¿Eliminar '{nombre}' del almacén?",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
-        )
-        if resp == QMessageBox.StandardButton.Yes:
-            self.tblInventario.removeRow(fila)
-            self.actualizar_kpis()
+    def cargar_usuarios(self):
+        sql = "SELECT u.id_usuario, u.nombre, u.apellidos, u.correo, r.rol FROM usuarios u JOIN roles r ON u.rol_id = r.id_rol"
+        usuarios = DB.query(sql)
+        self.tblVendedores.setRowCount(len(usuarios))
+        for r, u in enumerate(usuarios):
+            self.tblVendedores.setItem(r, 0, QTableWidgetItem(str(u['id_usuario'])))
+            self.tblVendedores.setItem(r, 1, QTableWidgetItem(f"{u['nombre']} {u['apellidos']}"))
+            self.tblVendedores.setItem(r, 2, QTableWidgetItem(u['correo']))
+            self.tblVendedores.setItem(r, 3, QTableWidgetItem(u['rol']))
+            self.tblVendedores.setItem(r, 5, QTableWidgetItem("Activo"))
 
-    # ---------- VENDEDORES ----------
-    def filtrar_vendedores(self):
-        texto = self.txtBuscarVendedor.text().strip().lower()
-        for fila in range(self.tblVendedores.rowCount()):
-            vid = self.tblVendedores.item(fila, 0).text().lower()
-            nombre = self.tblVendedores.item(fila, 1).text().lower()
-            self.tblVendedores.setRowHidden(fila, not (texto in vid or texto in nombre))
-
-    def agregar_vendedor(self):
+    def agregar_usuario(self):
         dialog = VendedorDialog(self)
         if dialog.exec() == QDialog.DialogCode.Accepted:
             d = dialog.obtener_datos()
-            fila = self.tblVendedores.rowCount()
-            self.tblVendedores.insertRow(fila)
-            valores = [d["id"], d["nombre"], d["caja"], d["turno"], "$0 MXN", d["estado"]]
-            for col, val in enumerate(valores):
-                self.tblVendedores.setItem(fila, col, QTableWidgetItem(val))
-            self.actualizar_kpis()
+            sql = "INSERT INTO usuarios (nombre, apellidos, correo, contra_hash, rol_id) VALUES (%s, %s, %s, %s, %s)"
+            DB.execute(sql, (d['nombre'], d['apellidos'], d['correo'], d['contra_hash'], d['rol_id']))
+            self.cargar_datos_bd()
 
-    def editar_vendedor(self):
-        fila = self.tblVendedores.currentRow()
-        if fila < 0:
-            QMessageBox.information(self, "Seleccionar vendedor", "Selecciona un vendedor de la tabla para editarlo.")
-            return
-
-        datos_actuales = {
-            "id": self.tblVendedores.item(fila, 0).text(),
-            "nombre": self.tblVendedores.item(fila, 1).text(),
-            "caja": self.tblVendedores.item(fila, 2).text(),
-            "turno": self.tblVendedores.item(fila, 3).text(),
-            "estado": self.tblVendedores.item(fila, 5).text(),
-        }
-        ventas_actuales = self.tblVendedores.item(fila, 4).text()
-
-        dialog = VendedorDialog(self, datos_actuales)
+    def editar_usuario(self):
+        row = self.tblVendedores.currentRow()
+        if row < 0: return
+        id_user = self.tblVendedores.item(row, 0).text()
+        datos = DB.query("SELECT u.*, r.rol FROM usuarios u JOIN roles r ON u.rol_id = r.id_rol WHERE id_usuario = %s", (id_user,), fetch_one=True)
+        dialog = VendedorDialog(self, datos)
         if dialog.exec() == QDialog.DialogCode.Accepted:
             d = dialog.obtener_datos()
-            valores = [d["id"], d["nombre"], d["caja"], d["turno"], ventas_actuales, d["estado"]]
-            for col, val in enumerate(valores):
-                self.tblVendedores.setItem(fila, col, QTableWidgetItem(val))
-            self.actualizar_kpis()
+            sql = "UPDATE usuarios SET nombre=%s, apellidos=%s, correo=%s, rol_id=%s WHERE id_usuario=%s"
+            DB.execute(sql, (d['nombre'], d['apellidos'], d['correo'], d['rol_id'], id_user))
+            self.cargar_datos_bd()
 
-    def cambiar_estado_vendedor(self):
-        fila = self.tblVendedores.currentRow()
-        if fila < 0:
-            QMessageBox.information(self, "Seleccionar vendedor", "Selecciona un vendedor para cambiar su estado.")
-            return
+    def eliminar_usuario(self):
+        row = self.tblVendedores.currentRow()
+        if row < 0: return
+        id_user = self.tblVendedores.item(row, 0).text()
+        if QMessageBox.question(self, "Eliminar", "¿Seguro?") == QMessageBox.StandardButton.Yes:
+            DB.execute("DELETE FROM usuarios WHERE id_usuario = %s", (id_user,))
+            self.cargar_datos_bd()
 
-        estado_actual = self.tblVendedores.item(fila, 5).text()
-        nuevo_estado = "Inactivo" if estado_actual == "Activo" else "Activo"
-        self.tblVendedores.setItem(fila, 5, QTableWidgetItem(nuevo_estado))
-        self.actualizar_kpis()
+    def cargar_ventas(self):
+        sql = """
+            SELECT v.id_venta, v.fecha_venta, u.nombre as vendedor, v.tipo_venta, v.total, m.metodo_pago
+            FROM venta v
+            LEFT JOIN usuarios u ON v.usuario_id = u.id_usuario
+            LEFT JOIN pago p ON v.id_venta = p.venta_id
+            LEFT JOIN metodos_pago m ON p.metodo_pago_id = m.id_metodo_pago
+            ORDER BY v.fecha_venta DESC
+        """
+        ventas = DB.query(sql)
+        self.tblVentas.setRowCount(len(ventas))
+        for r, v in enumerate(ventas):
+            self.tblVentas.setItem(r, 0, QTableWidgetItem(f"V-{v['id_venta']:04d}"))
+            self.tblVentas.setItem(r, 1, QTableWidgetItem(str(v['fecha_venta'])))
+            self.tblVentas.setItem(r, 2, QTableWidgetItem(v['vendedor'] if v['vendedor'] else "Web/Cliente"))
+            self.tblVentas.setItem(r, 3, QTableWidgetItem(v['tipo_venta']))
+            self.tblVentas.setItem(r, 4, QTableWidgetItem(v['metodo_pago'] if v['metodo_pago'] else "N/A"))
+            self.tblVentas.setItem(r, 5, QTableWidgetItem(f"${v['total']:,.2f}"))
 
-    # ---------- VENTAS ----------
     def mostrar_corte_caja(self):
-        efectivo = 0
-        tarjeta = 0
-        for fila in range(self.tblVentas.rowCount()):
-            metodo = self.tblVentas.item(fila, 4).text().strip().lower()
-            monto = self.parsear_monto(self.tblVentas.item(fila, 5).text())
-            if metodo == "efectivo":
-                efectivo += monto
-            else:
-                tarjeta += monto
-
-        total = efectivo + tarjeta
-        QMessageBox.information(
-            self,
-            "Corte de caja — GamesStorm",
-            f"Periodo: {self.cmbPeriodo.currentText()}\n\n"
-            f"• Efectivo: ${efectivo:,} MXN\n"
-            f"• Tarjeta:  ${tarjeta:,} MXN\n"
-            f"──────────────────────────\n"
-            f"Total en caja: ${total:,} MXN"
-        )
+        try:
+            sql = """
+                SELECT m.metodo_pago, SUM(p.monto) as total
+                FROM pago p
+                JOIN metodos_pago m ON p.metodo_pago_id = m.id_metodo_pago
+                JOIN venta v ON p.venta_id = v.id_venta
+                WHERE DATE(v.fecha_venta) = CURDATE()
+                GROUP BY m.metodo_pago
+            """
+            cortes = DB.query(sql)
+            res = "Corte de caja hoy:\n\n"
+            total_gral = 0
+            for c in cortes:
+                res += f"• {c['metodo_pago']}: ${c['total']:,.2f}\n"
+                total_gral += c['total']
+            res += f"\nTotal: ${total_gral:,.2f}"
+            QMessageBox.information(self, "Corte de Caja", res)
+        except Exception as e:
+            QMessageBox.critical(self, "Error", str(e))
 
     def exportar_reporte_csv(self):
-        ruta, _ = QFileDialog.getSaveFileName(
-            self, "Guardar reporte de ventas", "reporte_ventas_gamesstorm.csv", "Archivos CSV (*.csv)"
-        )
-        if not ruta:
-            return
-
-        with open(ruta, mode="w", newline="", encoding="utf-8") as archivo:
-            writer = csv.writer(archivo)
-            encabezados = [
-                self.tblVentas.horizontalHeaderItem(c).text()
-                for c in range(self.tblVentas.columnCount())
-            ]
-            writer.writerow(encabezados)
-            for fila in range(self.tblVentas.rowCount()):
-                datos_fila = [
-                    self.tblVentas.item(fila, c).text() if self.tblVentas.item(fila, c) else ""
-                    for c in range(self.tblVentas.columnCount())
-                ]
-                writer.writerow(datos_fila)
-
-        QMessageBox.information(self, "Reporte exportado", f"El archivo se guardó en:\n{ruta}")
-
-    def cerrar_sesion(self):
-        resp = QMessageBox.question(
-            self, "Cerrar sesión", "¿Deseas cerrar el Panel de Administración?",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
-        )
-        if resp == QMessageBox.StandardButton.Yes:
-            self.close()
-
+        ruta, _ = QFileDialog.getSaveFileName(self, "Guardar Reporte", "", "CSV Files (*.csv)")
+        if ruta:
+            with open(ruta, 'w', newline='') as f:
+                writer = csv.writer(f)
+                writer.writerow(["ID Venta", "Fecha", "Vendedor", "Tipo", "Método", "Total"])
+                for r in range(self.tblVentas.rowCount()):
+                    writer.writerow([self.tblVentas.item(r, c).text() for c in range(6)])
+            QMessageBox.information(self, "Éxito", "Reporte exportado.")
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
