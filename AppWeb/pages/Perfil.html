@@ -151,11 +151,12 @@
                                 <th scope="col">Fecha</th>
                                 <th scope="col">Estado</th>
                                 <th scope="col">Total</th>
+                                <th scope="col">Acciones</th>
                             </tr>
                         </thead>
                         <tbody id="tbody-pedidos">
                             <tr>
-                                <td colspan="4">Inicia sesión para consultar tus pedidos.</td>
+                                <td colspan="5">Inicia sesión para consultar tus pedidos.</td>
                             </tr>
                         </tbody>
                     </table>
@@ -171,6 +172,27 @@
         <span>© 2026 GamesStorm · Mi perfil</span>
         <a href="Catalogo.html">Seguir explorando el catálogo</a>
     </footer>
+    
+    <!-- Modal de confirmación para cancelar pedido -->
+    <div class="modal-fondo" id="modal-cancelar" role="dialog" aria-modal="true"
+         aria-labelledby="modal-cancelar-titulo" hidden>
+        <div class="modal-caja">
+            <p class="texto-etiqueta">CONFIRMAR ACCIÓN</p>
+            <h3 id="modal-cancelar-titulo">Cancelar pedido</h3>
+            <p class="modal-texto" id="modal-cancelar-texto">
+                ¿Seguro que deseas cancelar este pedido? Esta acción no se puede deshacer.
+            </p>
+            <p class="alerta-perfil alerta-perfil-error" id="modal-cancelar-error" hidden></p>
+            <div class="modal-acciones">
+                <button type="button" class="boton-perfil boton-perfil-secundario" id="btn-modal-cerrar">
+                    No, mantener
+                </button>
+                <button type="button" class="boton-perfil boton-modal-peligro" id="btn-modal-confirmar">
+                    Sí, cancelar pedido
+                </button>
+            </div>
+        </div>
+    </div>
 
     <script type="module" src="../js/Perfil.js"></script>
 </body>

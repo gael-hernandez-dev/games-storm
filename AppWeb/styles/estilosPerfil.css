@@ -441,6 +441,69 @@
     color: var(--color-1);
 }
 
+/* Modal de confirmación de cancelación */
+.modal-fondo {
+    position: fixed;
+    z-index: 20;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgb(22 10 52 / 76%);
+    backdrop-filter: blur(6px);
+}
+
+.modal-fondo[hidden] {
+    display: none;
+}
+
+.modal-caja {
+    width: min(420px, 100%);
+    padding: 26px;
+    border: 1px solid var(--color-borde);
+    border-radius: 12px;
+    background:
+        radial-gradient(ellipse at 100% 0, rgb(164 138 224 / 22%), transparent 60%),
+        var(--color-5);
+    box-shadow: 0 24px 60px rgb(15 7 36 / 65%);
+}
+
+.modal-caja h3 {
+    margin: 4px 0 10px;
+    font-family: var(--fuente-titulos);
+    font-size: 20px;
+    color: var(--color-1);
+}
+
+.modal-texto {
+    margin: 0 0 18px;
+    color: rgb(231 223 247 / 80%);
+    font-size: 12px;
+    line-height: 1.65;
+}
+
+.modal-acciones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.boton-modal-peligro {
+    border-color: rgb(255 138 128 / 55%);
+    background: rgb(255 82 82 / 24%);
+    color: #FFE5E5;
+}
+
+.boton-modal-peligro:hover:not(:disabled) {
+    background: rgb(255 82 82 / 38%);
+}
+
+.boton-modal-peligro:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
 @media (max-width: 700px) {
     .perfil-pagina {
         padding-top: 38px;

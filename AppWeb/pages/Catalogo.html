@@ -1,16 +1,20 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Catálogo de videojuegos, tarjetas de regalo, consolas, periféricos y computadoras de GamesStorm.">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description"
+        content="Catálogo de videojuegos, tarjetas de regalo, consolas, periféricos y computadoras de GamesStorm." />
     <title>Catálogo | GamesStorm</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../styles/estilosCatalogo.css">
-    <script type="module" src="../JS/Catalogo.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="../styles/estilosCatalogo.css" />
 </head>
+
 <body>
     <!-- Encabezado del catálogo, sin contenido de página principal -->
     <header class="encabezado">
@@ -33,14 +37,16 @@
             <div>
                 <p class="texto-etiqueta">GAMESSTORM · CATÁLOGO</p>
                 <h1>Encuentra tu siguiente <span>aventura</span></h1>
-                <p class="texto-descripcion">Videojuegos, consolas y accesorios para cada partida.</p>
+                <p class="texto-descripcion">
+                    Videojuegos, consolas y accesorios para cada partida.
+                </p>
             </div>
             <p class="cantidad-resultados" id="cantidad-resultados" aria-live="polite"></p>
         </div>
 
         <!-- Botón para desplegar el filtro desde el borde izquierdo -->
-        <button class="boton-lateral boton-filtros" id="abrir-filtros" type="button"
-                aria-controls="panel-filtros" aria-expanded="false">
+        <button class="boton-lateral boton-filtros" id="abrir-filtros" type="button" aria-controls="panel-filtros"
+            aria-expanded="false">
             <span aria-hidden="true">☷</span> Filtros
         </button>
 
@@ -51,7 +57,7 @@
                     <span aria-hidden="true">⌕</span>
                     <span class="oculto-accesible">Buscar productos</span>
                     <input id="campo-busqueda" type="search" placeholder="Busca juegos, consolas y más..."
-                           autocomplete="off">
+                        autocomplete="off" />
                     <kbd>Ctrl K</kbd>
                 </label>
                 <label class="campo-orden">
@@ -73,56 +79,75 @@
     </main>
 
     <!-- Panel desplegable de filtros a la izquierda -->
-    <aside class="panel-lateral panel-filtros" id="panel-filtros" inert
-           aria-label="Filtros de productos" aria-hidden="true">
+    <aside class="panel-lateral panel-filtros" id="panel-filtros" inert aria-label="Filtros de productos"
+        aria-hidden="true">
         <div class="encabezado-panel">
             <div>
                 <p class="texto-etiqueta">PERSONALIZA TU BÚSQUEDA</p>
                 <h2>Filtrar productos</h2>
             </div>
-            <button class="boton-cerrar" id="cerrar-filtros" type="button"
-                    aria-label="Cerrar filtros">×</button>
+            <button class="boton-cerrar" id="cerrar-filtros" type="button" aria-label="Cerrar filtros">
+                ×
+            </button>
         </div>
         <p class="etiqueta-filtro">Categorías</p>
         <!-- La aplicación crea las categorías según los registros de la base de datos. -->
         <div class="lista-categorias" role="group" aria-label="Filtrar por categoría">
-            <button class="boton-categoria seleccionado" type="button"
-                    data-categoria="Todos" aria-pressed="true">Todos los productos</button>
+            <button class="boton-categoria seleccionado" type="button" data-categoria="Todos" aria-pressed="true">
+                Todos los productos
+            </button>
         </div>
         <div class="nota-filtros">
             <span aria-hidden="true">✦</span>
-            <p><strong>Juega sin límites</strong><br>Encuentra todo para tu equipo.</p>
+            <p>
+                <strong>Juega sin límites</strong><br />Encuentra todo para tu equipo.
+            </p>
         </div>
     </aside>
 
     <!-- Botón y panel desplegable del carrito a la derecha -->
-    <button class="boton-lateral boton-carrito" id="abrir-carrito" type="button"
-            aria-controls="panel-carrito" aria-expanded="false">
+    <button class="boton-lateral boton-carrito" id="abrir-carrito" type="button" aria-controls="panel-carrito"
+        aria-expanded="false">
         <span aria-hidden="true">🛒</span> Carrito
         <span class="contador-carrito" id="contador-carrito">0</span>
     </button>
 
-    <aside class="panel-lateral panel-carrito" id="panel-carrito" inert
-           aria-label="Carrito de compras" aria-hidden="true">
+    <aside class="panel-lateral panel-carrito" id="panel-carrito" inert aria-label="Carrito de compras"
+        aria-hidden="true">
         <div class="encabezado-panel">
             <div>
                 <p class="texto-etiqueta">TU SELECCIÓN</p>
                 <h2>Mi carrito <span id="cantidad-carrito">(0)</span></h2>
             </div>
-            <button class="boton-cerrar" id="cerrar-carrito" type="button"
-                    aria-label="Cerrar carrito">×</button>
+            <button class="boton-cerrar" id="cerrar-carrito" type="button" aria-label="Cerrar carrito">
+                ×
+            </button>
         </div>
         <div class="articulos-carrito" id="articulos-carrito" aria-live="polite"></div>
         <p class="carrito-vacio" id="carrito-vacio">
-            Tu carrito está vacío.<br><span>¡Encuentra algo que te guste!</span>
+            Tu carrito está vacío.<br /><span>¡Encuentra algo que te guste!</span>
         </p>
         <div class="pie-carrito">
+            <div class="alerta-carrito" id="alerta-carrito" hidden></div>
+
+            <div class="bloque-direccion-carrito" id="bloque-direccion-carrito" hidden>
+                <label for="selector-direccion-carrito">Dirección de envío</label>
+                <select id="selector-direccion-carrito">
+                    <option value="">Recoger en tienda / Sin dirección</option>
+                </select>
+                <a class="enlace-agregar-dir" href="Perfil.html">Administrar direcciones en mi perfil →</a>
+            </div>
+
             <div class="total-carrito">
                 <span>Total</span>
                 <strong id="total-carrito">$0.00</strong>
             </div>
+
+            <button class="boton-pagar-mp" id="btn-pagar-mp" type="button" disabled>
+                Pagar con Mercado Pago →
+            </button>
             <p class="aviso-compra" id="aviso-compra">
-                Inicia sesión para guardar tu carrito. Las compras aún no están habilitadas.
+                Inicia sesión para guardar tu carrito y finalizar tu compra.
             </p>
         </div>
         <p class="mensaje-conexion" id="mensaje-carrito" role="alert" hidden></p>
@@ -139,7 +164,7 @@
                     <span class="marca-simbolo" aria-hidden="true">G</span>
                     <span>GAMES<span class="marca-acento">STORM</span></span>
                 </a>
-                <p>Tu tienda para videojuegos,<br>consolas y tecnología.</p>
+                <p>Tu tienda para videojuegos,<br />consolas y tecnología.</p>
             </div>
             <div class="columna-pie">
                 <h2>Catálogo</h2>
@@ -156,5 +181,8 @@
             <span>Precios expresados en pesos mexicanos (MXN)</span>
         </div>
     </footer>
+    
+<script type="module" src="../js/Catalogo.js"></script>
 </body>
+
 </html>

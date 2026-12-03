@@ -1,6 +1,5 @@
-import { apiFetch, cargarDatosCatalogo, cerrarSesion, obtenerToken } from "./api.js";
+import { apiFetch, obtenerToken, obtenerCliente } from "./api.js";
 
-// Constantes de presentación compartidas por las tarjetas y el carrito.
 const FORMATEADOR_MONEDA = new Intl.NumberFormat("es-MX", {
     style: "currency",
     currency: "MXN"
@@ -20,7 +19,6 @@ const ICONOS_CATEGORIA = {
     "Computadoras": "💻"
 };
 
-/** Escapa texto antes de insertarlo dentro de una plantilla HTML. */
 function escaparHtml(valor) {
     return String(valor ?? "").replace(/[&<>"']/g, (caracter) => ({
         "&": "&amp;",
@@ -31,121 +29,41 @@ function escaparHtml(valor) {
     })[caracter]);
 }
 
-/** Devuelve el ícono de respaldo para una categoría conocida. */
 function obtenerIcono(categoria) {
     return ICONOS_CATEGORIA[categoria] || "🎮";
 }
 
-/** Acepta solo rutas relativas simples para las imágenes de productos. */
 function obtenerRutaImagen(ruta) {
-    if (typeof ruta !== "string" || !/^[a-zA-Z0-9_./-]+$/.test(ruta)) {
-        return "";
+    if (typeof ruta !== "string") return "";
+    const limpia = ruta.trim();
+    if (!limpia) return "";
+
+    // Permite URLs externas (https:// o http://)
+    if (/^https?:\/\/.+/i.test(limpia)) {
+        return limpia;
     }
 
-    return ruta.split("/").includes("..") ? "" : ruta;
+    // Permite rutas locales como "img/zelda-totk.jpg" y las resuelve desde AppWeb/pages/
+    if (/^[a-zA-Z0-9_./-]+$/.test(limpia) && !limpia.split("/").includes("..")) {
+        return `../${limpia.replace(/^\/+/, "")}`;
+    }
+
+    return "";
 }
 
-/**
- * Mantiene las cantidades del carrito y aplica los límites de existencias.
- */
-class CarritoCompras {
-    /** Inicia el carrito vacío; cada entrada guarda un ID y su cantidad. */
-    constructor() {
-        this.articulos = [];
-    }
-
-    /** Sustituye el carrito local por las líneas recuperadas de la cuenta. */
-    cargarDesdeBD(items) {
-        this.articulos = items.map((item) => ({
-            identificador: String(item.producto_id),
-            cantidad: Number(item.cantidad)
-        })).filter((item) => item.cantidad > 0);
-    }
-
-    /** Suma las unidades de todas las líneas del carrito. */
-    get cantidadTotal() {
-        return this.articulos.reduce((total, articulo) => total + articulo.cantidad, 0);
-    }
-
-    /** Calcula el subtotal usando precios de productos cargados desde la BD. */
-    obtenerSubtotal(productos) {
-        return this.articulos.reduce((total, articulo) => {
-            const producto = productos.find(
-                (elemento) => elemento.identificador === articulo.identificador
-            );
-            return producto ? total + producto.precio * articulo.cantidad : total;
-        }, 0);
-    }
-
-    /** Agrega una unidad, sin superar el stock disponible del producto. */
-    agregar(identificador, productos) {
-        // Busca en el catálogo el producto completo asociado al ID recibido.
-        // find prueba cada elemento y devuelve el primero cuyo ID coincide;
-        // devuelve undefined si ese producto ya no está en el catálogo.
-        const producto = productos.find((elemento) => elemento.identificador === identificador);
-
-        // Busca si ya existe una línea para ese ID y así incrementar su cantidad.
-        // Si find no encuentra una línea, el artículo se agregará como nuevo.
-        const articulo = this.articulos.find((elemento) => elemento.identificador === identificador);
-
-        if (!producto || producto.stock < 1 || (articulo && articulo.cantidad >= producto.stock)) {
-            return false;
-        }
-
-        if (articulo) {
-            articulo.cantidad += 1;
-        } else {
-            this.articulos.push({ identificador, cantidad: 1 });
-        }
-        return true;
-    }
-
-    /** Aplica un cambio de unidades y elimina la línea cuando llega a cero. */
-    cambiarCantidad(identificador, cambio, productos) {
-        // El artículo contiene la cantidad actual guardada en el carrito.
-        const articulo = this.articulos.find((elemento) => elemento.identificador === identificador);
-
-        // El producto contiene el stock máximo permitido para esa cantidad.
-        const producto = productos.find((elemento) => elemento.identificador === identificador);
-
-        if (!articulo || !producto || !Number.isInteger(cambio) || cambio === 0) {
-            return false;
-        }
-
-        if (cambio > 0 && articulo.cantidad + cambio > producto.stock) {
-            return false;
-        }
-
-        articulo.cantidad += cambio;
-        this.articulos = this.articulos.filter((elemento) => elemento.cantidad > 0);
-        return true;
-    }
-
-    /** Elimina del carrito todas las líneas con el ID indicado. */
-    quitar(identificador) {
-        this.articulos = this.articulos.filter((articulo) => articulo.identificador !== identificador);
-    }
-
-}
-
-/**
- * Coordina la carga de la BD, los eventos y la presentación del catálogo.
- */
 class CatalogoApp {
-    /** Prepara el estado de la interfaz y guarda las referencias al DOM. */
     constructor() {
         this.productos = [];
         this.categorias = [];
-        this.carrito = new CarritoCompras();
+        this.articulosCarrito = [];
+        this.direcciones = [];
         this.categoriaSeleccionada = "Todos";
         this.busqueda = "";
         this.orden = "destacados";
         this.panelAbierto = null;
-        this.operacionesCarrito = new Set();
         this.elementos = this.obtenerElementos();
     }
 
-    /** Reúne en un solo objeto los nodos HTML que usa la aplicación. */
     obtenerElementos() {
         return {
             cuadricula: document.getElementById("cuadricula-productos"),
@@ -165,259 +83,283 @@ class CatalogoApp {
             contadorCarrito: document.getElementById("contador-carrito"),
             cantidadCarrito: document.getElementById("cantidad-carrito"),
             totalCarrito: document.getElementById("total-carrito"),
-            mensajeCarrito: document.getElementById("mensaje-carrito"),
+            alertaCarrito: document.getElementById("alerta-carrito"),
+            bloqueDireccion: document.getElementById("bloque-direccion-carrito"),
+            selectorDireccion: document.getElementById("selector-direccion-carrito"),
+            btnPagarMp: document.getElementById("btn-pagar-mp"),
             avisoCompra: document.getElementById("aviso-compra"),
-            nombreUsuario: document.getElementById("nombre-usuario")
+            enlacePerfil: document.querySelector(".enlace-perfil")
         };
     }
 
     async iniciar() {
+        this.actualizarEncabezadoSesion();
         this.registrarEventos();
-        this.dibujarCarrito();
-        await Promise.all([this.cargarCatalogo(), this.cargarNombreUsuario()]);
+        await this.cargarCatalogo();
+        await this.sincronizarSesionYCarrito();
     }
 
-    /** Muestra en la navegación el nombre real de la cuenta autenticada. */
-    async cargarNombreUsuario() {
-        if (!obtenerToken()) {
-            return;
-        }
-
-        try {
-            const cliente = await apiFetch("/clientes/perfil");
-            this.elementos.nombreUsuario.textContent =
-                `Hola, ${cliente.nombre} ${cliente.apellidos}`.trim();
-            this.elementos.nombreUsuario.hidden = false;
-        } catch (error) {
-            if (error.status === 401 || error.status === 403) {
-                cerrarSesion();
-                return;
-            }
-
-            this.elementos.nombreUsuario.textContent = "No se pudo cargar el nombre";
-            this.elementos.nombreUsuario.hidden = false;
-            this.elementos.nombreUsuario.title = error.message;
+    actualizarEncabezadoSesion() {
+        const token = obtenerToken();
+        const cliente = obtenerCliente();
+        if (token && cliente?.nombre && this.elementos.enlacePerfil) {
+            this.elementos.enlacePerfil.textContent = `Hola, ${cliente.nombre}`;
         }
     }
 
-    /** Conecta eventos una sola vez; usa delegación en listas dinámicas. */
+    mostrarAlertaCarrito(mensaje) {
+        const { alertaCarrito } = this.elementos;
+        if (!alertaCarrito) return;
+        alertaCarrito.textContent = mensaje;
+        alertaCarrito.hidden = false;
+    }
+
+    ocultarAlertaCarrito() {
+        const { alertaCarrito } = this.elementos;
+        if (alertaCarrito) alertaCarrito.hidden = true;
+    }
+
     registrarEventos() {
         const elementos = this.elementos;
 
-        elementos.campoBusqueda.addEventListener("input", (evento) => {
+        // Paneles laterales primero para asegurar que siempre abran y cierren
+        elementos.botonAbrirFiltros?.addEventListener("click", () => this.abrirPanel("filtros"));
+        elementos.botonAbrirCarrito?.addEventListener("click", () => this.abrirPanel("carrito"));
+        document.getElementById("cerrar-filtros")?.addEventListener("click", () => this.cerrarPanel());
+        document.getElementById("cerrar-carrito")?.addEventListener("click", () => this.cerrarPanel());
+        elementos.fondoPanel?.addEventListener("click", () => this.cerrarPanel());
+        document.addEventListener("keydown", (evento) => this.manejarTecla(evento));
+
+        elementos.campoBusqueda?.addEventListener("input", (evento) => {
             this.busqueda = evento.currentTarget.value;
             this.dibujarCatalogo();
         });
-        elementos.selectorOrden.addEventListener("change", (evento) => {
+        elementos.selectorOrden?.addEventListener("change", (evento) => {
             this.orden = evento.currentTarget.value;
             this.dibujarCatalogo();
         });
-        elementos.listaCategorias.addEventListener("click", (evento) => {
+        elementos.listaCategorias?.addEventListener("click", (evento) => {
             const boton = evento.target.closest("[data-categoria]");
             if (boton) {
                 this.seleccionarCategoria(boton.dataset.categoria);
             }
         });
-        elementos.cuadricula.addEventListener("click", (evento) => {
+        elementos.cuadricula?.addEventListener("click", (evento) => {
             const boton = evento.target.closest("[data-agregar]");
             if (boton) {
-                this.agregarProducto(boton.dataset.agregar);
+                this.agregarAlCarrito(boton.dataset.agregar, boton);
             }
         });
-        elementos.articulosCarrito.addEventListener("click", (evento) => {
+        elementos.articulosCarrito?.addEventListener("click", (evento) => {
             const botonQuitar = evento.target.closest("[data-quitar]");
             const botonCantidad = evento.target.closest("[data-cantidad]");
 
             if (botonQuitar) {
-                this.quitarArticulo(botonQuitar.dataset.quitar);
+                this.eliminarDelCarrito(botonQuitar.dataset.quitar);
             } else if (botonCantidad) {
                 const cambio = Number(botonCantidad.dataset.cambio);
-                this.cambiarCantidad(botonCantidad.dataset.cantidad, cambio);
+                this.cambiarCantidadCarrito(botonCantidad.dataset.cantidad, cambio);
             }
         });
 
-        elementos.botonAbrirFiltros.addEventListener("click", () => this.abrirPanel("filtros"));
-        elementos.botonAbrirCarrito.addEventListener("click", () => this.abrirPanel("carrito"));
-        document.getElementById("cerrar-filtros").addEventListener("click", () => this.cerrarPanel());
-        document.getElementById("cerrar-carrito").addEventListener("click", () => this.cerrarPanel());
-        elementos.fondoPanel.addEventListener("click", () => this.cerrarPanel());
-        document.addEventListener("keydown", (evento) => this.manejarTecla(evento));
-
+        elementos.btnPagarMp?.addEventListener("click", () => this.procesarPagoMercadoPago());
     }
 
-    /** Carga datos de la API y actualiza la interfaz; muestra errores al usuario. */
     async cargarCatalogo() {
         const { mensajeConexion } = this.elementos;
 
         try {
-            const datos = await cargarDatosCatalogo();
-            // Adapta el ID de la BD al identificador usado por el carrito
-            // y asigna una clase visual según la posición de cada producto.
-            this.productos = datos.productos.map((producto, indice) => ({
+            const res = await apiFetch("/productos");
+            const listaProductos = Array.isArray(res)
+                ? res
+                : (res.productos || res.data || []);
+
+            this.productos = listaProductos.map((producto, indice) => ({
                 ...producto,
-                identificador: String(producto.id_producto),
+                identificador: String(producto.id_producto ?? producto.id),
+                categoria: producto.categoria || producto.nombre_categoria || "General",
+                precio: Number(producto.precio ?? 0),
+                stock: Number(producto.stock ?? 0),
                 color: COLORES_PRODUCTO[indice % COLORES_PRODUCTO.length]
             }));
-            this.categorias = datos.categorias;
+
+            const nombresUnicos = [...new Set(this.productos.map((p) => p.categoria))];
+            this.categorias = nombresUnicos.map((categoria) => ({ categoria }));
+
             this.dibujarCategorias();
-            mensajeConexion.hidden = true;
+            if (mensajeConexion) mensajeConexion.hidden = true;
             this.dibujarCatalogo();
-            this.dibujarCarrito();
-            this.elementos.avisoCompra.textContent = obtenerToken()
-                ? "Tu carrito se guarda en tu cuenta. Las compras aún no están habilitadas."
-                : "Inicia sesión para guardar tu carrito. Las compras aún no están habilitadas.";
-            if (obtenerToken()) {
-                await this.cargarCarritoPersistido();
-            }
             return true;
         } catch (error) {
-            mensajeConexion.textContent =
-                `No se pudieron cargar los datos de la BD. ${error.message}`;
-            mensajeConexion.hidden = false;
+            if (mensajeConexion) {
+                mensajeConexion.textContent =
+                    `No se pudieron cargar los datos de la API. ${error.message}`;
+                mensajeConexion.hidden = false;
+            }
             return false;
         }
     }
 
-    /** Guarda el artículo en la BD para clientes autenticados o en memoria para invitados. */
-    async agregarProducto(identificador) {
-        const producto = this.productos.find(
-            (elemento) => elemento.identificador === identificador
-        );
-        const articulo = this.carrito.articulos.find(
-            (elemento) => elemento.identificador === identificador
-        );
-
-        if (!producto || producto.stock < 1 || (articulo && articulo.cantidad >= producto.stock)) {
-            return;
-        }
-
+    async sincronizarSesionYCarrito() {
         if (!obtenerToken()) {
-            this.carrito.agregar(identificador, this.productos);
+            this.articulosCarrito = [];
             this.dibujarCarrito();
             return;
         }
 
-        if (this.operacionesCarrito.has(identificador)) {
-            return;
+        await Promise.all([this.cargarCarritoDesdeApi(), this.cargarDirecciones()]);
+    }
+
+    async cargarCarritoDesdeApi() {
+        this.ocultarAlertaCarrito();
+        try {
+            const res = await apiFetch("/carrito");
+            const lista = Array.isArray(res)
+                ? res
+                : (res.items || res.productos || res.detalles || res.carrito || []);
+
+            this.articulosCarrito = lista.map((item) => ({
+                identificador: String(item.producto_id ?? item.id_producto),
+                idDetalle: item.id_detalle_carrito ?? item.id_detalle ?? item.id ?? null,
+                nombre: item.nombre || "",
+                precio: Number(item.precio ?? item.precio_unitario ?? 0),
+                cantidad: Number(item.cantidad ?? 1),
+                stock: Number(item.stock ?? 99)
+            }));
+            this.dibujarCarrito();
+        } catch (error) {
+            this.mostrarAlertaCarrito(`No se pudo cargar tu carrito: ${error.message}`);
+            this.dibujarCarrito();
         }
-        this.operacionesCarrito.add(identificador);
+    }
+
+    async cargarDirecciones() {
+        const { selectorDireccion } = this.elementos;
+        if (!selectorDireccion) return;
 
         try {
-            const carrito = await apiFetch("/carrito/items", {
-                method: "POST",
-                body: JSON.stringify({ producto_id: Number(identificador), cantidad: 1 })
+            const res = await apiFetch("/direcciones");
+            this.direcciones = Array.isArray(res) ? res : (res.direcciones || res.data || []);
+
+            selectorDireccion.innerHTML = `<option value="">Recoger en tienda / Sin dirección</option>`;
+
+            this.direcciones.forEach((dir) => {
+                const id = dir.id_direccion ?? dir.id;
+                const texto = [dir.calle, dir.colonia, dir.ciudad].filter(Boolean).join(", ");
+                const option = document.createElement("option");
+                option.value = id;
+                option.textContent = texto || `Dirección #${id}`;
+                selectorDireccion.appendChild(option);
             });
-            this.aplicarCarritoPersistido(carrito);
-            this.limpiarErrorCarrito();
+        } catch {
+            // Se conserva la opción por defecto si no se cargan direcciones.
+        }
+    }
+
+    async agregarAlCarrito(identificador, boton) {
+        if (!obtenerToken()) {
+            this.abrirPanel("carrito");
+            this.mostrarAlertaCarrito("Inicia sesión para agregar productos a tu carrito.");
+            return;
+        }
+
+        this.ocultarAlertaCarrito();
+        if (boton) boton.disabled = true;
+
+        try {
+            await apiFetch("/carrito/items", {
+                method: "POST",
+                body: JSON.stringify({
+                    producto_id: Number(identificador),
+                    cantidad: 1
+                })
+            });
+            await this.cargarCarritoDesdeApi();
+            this.abrirPanel("carrito");
         } catch (error) {
-            this.mostrarErrorCarrito(error);
+            this.abrirPanel("carrito");
+            this.mostrarAlertaCarrito(error.message);
         } finally {
-            this.operacionesCarrito.delete(identificador);
+            if (boton) boton.disabled = false;
         }
     }
 
-    /** Solicita el carrito del cliente y refleja su contenido en el panel. */
-    async cargarCarritoPersistido() {
+    async cambiarCantidadCarrito(identificador, cambio) {
+        const articulo = this.articulosCarrito.find((item) => item.identificador === identificador);
+        if (!articulo) return;
+
+        const nuevaCantidad = articulo.cantidad + cambio;
+        if (nuevaCantidad <= 0) {
+            await this.eliminarDelCarrito(identificador);
+            return;
+        }
+
+        this.ocultarAlertaCarrito();
         try {
-            const carrito = await apiFetch("/carrito");
-            this.aplicarCarritoPersistido(carrito);
-            this.limpiarErrorCarrito();
-            return true;
+            await apiFetch(`/carrito/items/${identificador}`, {
+                method: "PUT",
+                body: JSON.stringify({ cantidad: nuevaCantidad })
+            });
+            await this.cargarCarritoDesdeApi();
         } catch (error) {
-            this.mostrarErrorCarrito(error);
-            return false;
+            this.mostrarAlertaCarrito(error.message);
         }
     }
 
-    /** Actualiza la vista con el formato de carrito que devuelve el backend. */
-    aplicarCarritoPersistido(carrito) {
-        if (!carrito || !Array.isArray(carrito.items)) {
-            throw new Error("El backend devolvió un carrito inválido.");
-        }
-
-        this.carrito.cargarDesdeBD(carrito.items);
-        this.dibujarCarrito();
-    }
-
-    /** Cambia la cantidad en el carrito local o en el carrito autenticado. */
-    async cambiarCantidad(identificador, cambio) {
-        if (!obtenerToken()) {
-            if (this.carrito.cambiarCantidad(identificador, cambio, this.productos)) {
-                this.dibujarCarrito();
-            }
-            return;
-        }
-
-        const articulo = this.carrito.articulos.find(
-            (elemento) => elemento.identificador === identificador
-        );
-        const producto = this.productos.find(
-            (elemento) => elemento.identificador === identificador
-        );
-        if (!articulo || !producto || !Number.isInteger(cambio) || cambio === 0) {
-            return;
-        }
-
-        const cantidad = articulo.cantidad + cambio;
-        if (cantidad > producto.stock) {
-            return;
-        }
-
+    async eliminarDelCarrito(identificador) {
+        this.ocultarAlertaCarrito();
         try {
-            if (cantidad <= 0) {
-                await apiFetch(`/carrito/items/${encodeURIComponent(identificador)}`, {
-                    method: "DELETE"
-                });
-                await this.cargarCarritoPersistido();
-                return;
-            } else {
-                const carrito = await apiFetch(
-                    `/carrito/items/${encodeURIComponent(identificador)}`,
-                    { method: "PUT", body: JSON.stringify({ cantidad }) }
-                );
-                this.aplicarCarritoPersistido(carrito);
-            }
-            this.limpiarErrorCarrito();
-        } catch (error) {
-            this.mostrarErrorCarrito(error);
-        }
-    }
-
-    /** Elimina una línea de la BD o del carrito temporal del invitado. */
-    async quitarArticulo(identificador) {
-        if (!obtenerToken()) {
-            this.carrito.quitar(identificador);
-            this.dibujarCarrito();
-            return;
-        }
-
-        try {
-            await apiFetch(`/carrito/items/${encodeURIComponent(identificador)}`, {
+            await apiFetch(`/carrito/items/${identificador}`, {
                 method: "DELETE"
             });
-            await this.cargarCarritoPersistido();
+            await this.cargarCarritoDesdeApi();
         } catch (error) {
-            this.mostrarErrorCarrito(error);
+            this.mostrarAlertaCarrito(error.message);
         }
     }
 
-    mostrarErrorCarrito(error) {
-        if (error.status === 401 || error.status === 403) {
-            cerrarSesion();
+    async procesarPagoMercadoPago() {
+        if (!obtenerToken()) {
+            window.location.href = "Auth.html";
             return;
         }
 
-        this.elementos.mensajeCarrito.textContent =
-            `No se pudo actualizar el carrito. ${error.message}`;
-        this.elementos.mensajeCarrito.hidden = false;
+        if (this.articulosCarrito.length === 0) return;
+
+        const { btnPagarMp, selectorDireccion } = this.elementos;
+        const direccionVal = selectorDireccion?.value;
+        const direccion_id = direccionVal ? Number(direccionVal) : null;
+
+        this.ocultarAlertaCarrito();
+        if (btnPagarMp) {
+            btnPagarMp.disabled = true;
+            btnPagarMp.textContent = "Generando pago...";
+        }
+
+        try {
+            const res = await apiFetch("/pagos/mercadopago/preferencia", {
+                method: "POST",
+                body: JSON.stringify({
+                    direccion_id,
+                    metodo_pago_id: 3
+                })
+            });
+
+            const urlPago = res.sandbox_init_point || res.init_point;
+            if (!urlPago) {
+                throw new Error("No se recibió el enlace de pago de Mercado Pago.");
+            }
+
+            window.location.href = urlPago;
+        } catch (error) {
+            this.mostrarAlertaCarrito(error.message);
+            if (btnPagarMp) {
+                btnPagarMp.disabled = false;
+                btnPagarMp.textContent = "Pagar con Mercado Pago →";
+            }
+        }
     }
 
-    limpiarErrorCarrito() {
-        this.elementos.mensajeCarrito.hidden = true;
-        this.elementos.mensajeCarrito.textContent = "";
-    }
-
-    /** Filtra por texto/categoría, ordena y vuelve a pintar las tarjetas. */
     dibujarCatalogo() {
         const busqueda = this.busqueda.trim().toLocaleLowerCase("es-MX");
         let visibles = this.productos.filter((producto) => {
@@ -445,7 +387,6 @@ class CatalogoApp {
         this.elementos.mensajeVacio.hidden = visibles.length !== 0;
     }
 
-    /** Genera una tarjeta usando los campos reales de productos en MySQL. */
     crearTarjetaProducto(producto) {
         const imagen = obtenerRutaImagen(producto.img_url);
         const disponible = producto.stock > 0;
@@ -474,7 +415,6 @@ class CatalogoApp {
             </article>`;
     }
 
-    /** Crea los botones de filtro a partir de las categorías de la BD. */
     dibujarCategorias() {
         this.elementos.listaCategorias.innerHTML = `
             <button class="boton-categoria ${this.categoriaSeleccionada === "Todos" ? "seleccionado" : ""}"
@@ -488,33 +428,66 @@ class CatalogoApp {
                 </button>`).join("")}`;
     }
 
-    /** Guarda el filtro elegido y vuelve a dibujar el botón y los resultados. */
     seleccionarCategoria(categoria) {
         this.categoriaSeleccionada = categoria;
         this.dibujarCategorias();
         this.dibujarCatalogo();
     }
 
-    /** Actualiza contador, total, estado vacío y líneas visibles del carrito. */
     dibujarCarrito() {
         const elementos = this.elementos;
-        const cantidad = this.carrito.cantidadTotal;
-        const subtotal = this.carrito.obtenerSubtotal(this.productos);
+        const haySesion = Boolean(obtenerToken());
+        const cantidad = this.articulosCarrito.reduce((acc, item) => acc + item.cantidad, 0);
+        const subtotal = this.articulosCarrito.reduce((acc, item) => {
+            const producto = this.productos.find((p) => p.identificador === item.identificador);
+            const precio = producto ? Number(producto.precio) : item.precio;
+            return acc + precio * item.cantidad;
+        }, 0);
 
         elementos.contadorCarrito.textContent = cantidad;
         elementos.cantidadCarrito.textContent = `(${cantidad})`;
         elementos.totalCarrito.textContent = FORMATEADOR_MONEDA.format(subtotal);
         elementos.avisoCarritoVacio.hidden = cantidad !== 0;
         elementos.articulosCarrito.hidden = cantidad === 0;
-        elementos.articulosCarrito.innerHTML = this.carrito.articulos.map((articulo) => {
-            const producto = this.productos.find(
-                (elemento) => elemento.identificador === articulo.identificador
-            );
-            return producto ? this.crearArticuloCarrito(producto, articulo) : "";
+
+        elementos.articulosCarrito.innerHTML = this.articulosCarrito.map((articulo) => {
+            const producto = this.productos.find((p) => p.identificador === articulo.identificador) || {
+                identificador: articulo.identificador,
+                nombre: articulo.nombre || `Producto #${articulo.identificador}`,
+                precio: articulo.precio,
+                stock: articulo.stock,
+                categoria: "Videojuegos",
+                color: COLORES_PRODUCTO[0]
+            };
+            return this.crearArticuloCarrito(producto, articulo);
         }).join("");
+
+        if (!elementos.btnPagarMp) return;
+
+        if (!haySesion) {
+            if (elementos.bloqueDireccion) elementos.bloqueDireccion.hidden = true;
+            elementos.btnPagarMp.disabled = false;
+            elementos.btnPagarMp.textContent = "Iniciar sesión para comprar →";
+            if (elementos.avisoCompra) {
+                elementos.avisoCompra.textContent = "Accede con tu cuenta para guardar tu carrito y pagar.";
+            }
+        } else if (cantidad === 0) {
+            if (elementos.bloqueDireccion) elementos.bloqueDireccion.hidden = true;
+            elementos.btnPagarMp.disabled = true;
+            elementos.btnPagarMp.textContent = "Pagar con Mercado Pago →";
+            if (elementos.avisoCompra) {
+                elementos.avisoCompra.textContent = "Agrega al menos un producto para continuar al pago.";
+            }
+        } else {
+            if (elementos.bloqueDireccion) elementos.bloqueDireccion.hidden = false;
+            elementos.btnPagarMp.disabled = false;
+            elementos.btnPagarMp.textContent = "Pagar con Mercado Pago →";
+            if (elementos.avisoCompra) {
+                elementos.avisoCompra.textContent = "Serás redirigido de forma segura al checkout de Mercado Pago.";
+            }
+        }
     }
 
-    /** Construye la fila del carrito para un producto y su cantidad. */
     crearArticuloCarrito(producto, articulo) {
         return `
             <article class="articulo-carrito">
@@ -536,7 +509,6 @@ class CatalogoApp {
             </article>`;
     }
 
-    /** Abre el panel solicitado, oculta el otro y transfiere el foco. */
     abrirPanel(tipo) {
         this.cerrarPanel(false);
         this.panelAbierto = tipo;
@@ -555,12 +527,11 @@ class CatalogoApp {
         panel.inert = false;
         panel.setAttribute("aria-hidden", "false");
         boton.setAttribute("aria-expanded", "true");
-        botonCerrar.focus();
+        botonCerrar?.focus();
         requestAnimationFrame(() => this.elementos.fondoPanel.classList.add("visible"));
         document.body.classList.add("panel-abierto");
     }
 
-    /** Cierra ambos paneles, restaura atributos accesibles y opcionalmente el foco. */
     cerrarPanel(devolverFoco = true) {
         const panelAnterior = this.panelAbierto;
         const elementos = this.elementos;
@@ -591,7 +562,6 @@ class CatalogoApp {
         }
     }
 
-    /** Atiende Escape y el atajo Ctrl/Ctrl+K para buscar. */
     manejarTecla(evento) {
         if (evento.key === "Escape" && this.panelAbierto) {
             this.cerrarPanel();
@@ -599,10 +569,9 @@ class CatalogoApp {
 
         if ((evento.ctrlKey || evento.metaKey) && evento.key.toLowerCase() === "k") {
             evento.preventDefault();
-            this.elementos.campoBusqueda.focus();
+            this.elementos.campoBusqueda?.focus();
         }
     }
 }
 
-// Crea y arranca la única instancia que coordina esta página.
 new CatalogoApp().iniciar();
