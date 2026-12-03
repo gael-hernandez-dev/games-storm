@@ -15,86 +15,90 @@
   </property>
   <property name="styleSheet">
    <string notr="true">QMainWindow {
-    background-color: #F8F9FA;
+    background-color: #E7DFF7;
 }
 QWidget {
-    color: #212529;
+    color: #2A1A5E;
 }
 QLabel {
-    color: #212529;
+    color: #2A1A5E;
     background-color: transparent;
+}
+QLabel#lblTitulo, QLabel#lblSucursal {
+    color: #FFFFFF;
+}
+QFrame#frameHeader {
+    background-color: #4E2FB0;
+    border: 1px solid #7B5FD1;
+    border-radius: 8px;
+}
+QFrame#frameCobro {
+    background-color: #FFFFFF;
+    border: 1px solid #C6B4EE;
+    border-radius: 8px;
 }
 QRadioButton {
-    color: #212529;
+    color: #2A1A5E;
     background-color: transparent;
-}
-QFrame#frameHeader, QFrame#frameCobro {
-    background-color: #FFFFFF;
-    border: 1px solid #DCDFE4;
-    border-radius: 8px;
 }
 QLineEdit {
     background-color: #FFFFFF;
-    color: #212529;
-    border: 1px solid #C8CDD5;
+    color: #2A1A5E;
+    border: 1px solid #C6B4EE;
     border-radius: 6px;
     padding: 0 10px;
     font-size: 13px;
 }
+QLineEdit:focus {
+    border: 2px solid #7B5FD1;
+}
 QTableWidget {
     background-color: #FFFFFF;
-    alternate-background-color: #F8F9FA;
-    color: #212529;
-    border: 1px solid #DCDFE4;
+    alternate-background-color: #E7DFF7;
+    color: #2A1A5E;
+    border: 1px solid #C6B4EE;
     border-radius: 6px;
-    gridline-color: #ECEFF3;
+    gridline-color: #E7DFF7;
+    selection-background-color: #C6B4EE;
+    selection-color: #2A1A5E;
     font-size: 13px;
 }
 QHeaderView::section {
-    background-color: #F1F3F5;
-    color: #212529;
+    background-color: #E7DFF7;
+    color: #4E2FB0;
     padding: 8px;
     border: none;
-    border-bottom: 1px solid #DCDFE4;
+    border-bottom: 1px solid #C6B4EE;
     font-weight: bold;
 }
 QPushButton {
-    background-color: #FFFFFF;
-    color: #212529;
-    border: 1px solid #C8CDD5;
+    background-color: #4E2FB0;
+    color: #FFFFFF;
+    border: none;
     border-radius: 6px;
     padding: 4px 10px;
     font-size: 13px;
 }
 QPushButton:hover {
-    background-color: #F1F3F5;
+    background-color: #7B5FD1;
 }
-QPushButton#btnBuscar, QPushButton#btnGenerarTicket {
-    background-color: #212529;
-    color: #FFFFFF;
-    border: none;
-    border-radius: 6px;
-    font-weight: bold;
-    font-size: 13px;
-}
-QPushButton#btnBuscar:hover, QPushButton#btnGenerarTicket:hover {
-    background-color: #343A40;
+QPushButton:pressed {
+    background-color: #2A1A5E;
 }
 QPushButton#btnCancelar {
     background-color: #FFFFFF;
-    color: #212529;
-    border: 1px solid #C8CDD5;
-    border-radius: 6px;
+    color: #4E2FB0;
+    border: 1px solid #A48AE0;
     font-size: 13px;
 }
 QPushButton#btnCancelar:hover {
-    background-color: #F1F3F5;
+    background-color: #E7DFF7;
 }
 QMessageBox {
     background-color: #FFFFFF;
 }
 QMessageBox QLabel {
-    color: #212529;
+    color: #2A1A5E;
 }</string>
   </property>
   <widget class="QWidget" name="centralwidget">
@@ -124,7 +128,8 @@ QMessageBox QLabel {
         <widget class="QLabel" name="lblTitulo">
          <property name="font">
           <font>
-           <pointSize>16</pointSize>
+           <pointsize>16</pointsize>
+           <weight>75</weight>
            <bold>true</bold>
           </font>
          </property>
@@ -233,7 +238,8 @@ QMessageBox QLabel {
           <widget class="QLabel" name="lblCobroTitulo">
            <property name="font">
             <font>
-             <pointSize>13</pointSize>
+             <pointsize>13</pointsize>
+             <weight>75</weight>
              <bold>true</bold>
             </font>
            </property>
@@ -260,6 +266,18 @@ QMessageBox QLabel {
           <layout class="QHBoxLayout" name="horizontalLayoutMetodo">
            <item>
             <widget class="QRadioButton" name="rbEfectivo">
+             <property name="styleSheet">
+              <string notr="true">QRadioButton::indicator:checked {
+    background-color: #4E2FB0;
+}
+
+QRadioButton::indicator {
+    width: 16px;
+    height: 16px;
+    border-radius: 9px;
+    border: 2px solid #555;
+}</string>
+             </property>
              <property name="text">
               <string>Efectivo</string>
              </property>
@@ -270,6 +288,18 @@ QMessageBox QLabel {
            </item>
            <item>
             <widget class="QRadioButton" name="rbTarjeta">
+             <property name="styleSheet">
+              <string notr="true">QRadioButton::indicator:checked {
+    background-color: #4E2FB0;
+}
+
+QRadioButton::indicator {
+    width: 16px;
+    height: 16px;
+    border-radius: 9px;
+    border: 2px solid #555;
+}</string>
+             </property>
              <property name="text">
               <string>Tarjeta</string>
              </property>
@@ -283,7 +313,8 @@ QMessageBox QLabel {
             <widget class="QLabel" name="lblTotalTexto">
              <property name="font">
               <font>
-               <pointSize>13</pointSize>
+               <pointsize>13</pointsize>
+               <weight>75</weight>
                <bold>true</bold>
               </font>
              </property>
@@ -309,7 +340,8 @@ QMessageBox QLabel {
             <widget class="QLabel" name="lblTotal">
              <property name="font">
               <font>
-               <pointSize>16</pointSize>
+               <pointsize>16</pointsize>
+               <weight>75</weight>
                <bold>true</bold>
               </font>
              </property>

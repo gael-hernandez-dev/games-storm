@@ -9,6 +9,7 @@ export const crearVentaPDV = async (req, res) => {
       metodo_pago_id,
       referencia_externa = null,
       cliente_id = null,
+      monto_recibido = null,
       items,
     } = req.body;
 
@@ -27,6 +28,7 @@ export const crearVentaPDV = async (req, res) => {
       vaciarCarritoCliente: false,
       metodo_pago_id,
       referencia_externa,
+      monto_recibido,
     });
 
     res.status(201).json({ mensaje: 'Venta y pago registrados correctamente', ...venta });

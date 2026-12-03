@@ -7,7 +7,14 @@ class VentaModelo extends ModeloBase {
   }
 
   async obtenerTodos() {
-    return await db.query("SELECT * FROM venta ORDER BY id_venta DESC");
+    return await db.query(`
+      SELECT v.*, u.nombre AS vendedor, mp.metodo_pago, p.monto, p.estado_pago
+      FROM venta v
+      LEFT JOIN usuarios u ON v.usuario_id = u.id_usuario
+      LEFT JOIN pago p ON v.id_venta = p.venta_id
+      LEFT JOIN metodos_pago mp ON p.metodo_pago_id = mp.id_metodo_pago
+      ORDER BY v.fecha_venta DESC
+    `);
   }
 
   async obtenerPorCliente(cliente_id) {
@@ -54,6 +61,7 @@ class VentaModelo extends ModeloBase {
     vaciarCarritoCliente = false,
     metodo_pago_id = null,
     referencia_externa = null,
+    monto_recibido = null,
   }) {
     const conn = await db.getConnection();
 
@@ -96,6 +104,20 @@ class VentaModelo extends ModeloBase {
           precio_unitario: producto.precio,
           subtotal,
         });
+      }
+
+      if (total <= 0) {
+        throw new Error("El total de la venta debe ser mayor a cero");
+      }
+
+      if (monto_recibido !== null) {
+        const recibido = Number(monto_recibido);
+        if (
+          !Number.isFinite(recibido) ||
+          Math.round(recibido * 100) < Math.round(total * 100)
+        ) {
+          throw new Error("El monto recibido es menor al total de la venta");
+        }
       }
 
       // Insertar cabecera de venta con tus columnas exactas

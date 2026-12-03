@@ -15,7 +15,7 @@
   </property>
   <property name="styleSheet">
    <string notr="true">QMainWindow {
-    background-color: #f9f7fe;
+    background-color: #E7DFF7;
     font-family: &quot;Segoe UI&quot;, &quot;Roboto&quot;, &quot;Inter&quot;, sans-serif;
 }
 
@@ -166,7 +166,7 @@ QPushButton[dangerBtn=&quot;true&quot;]:hover {
 /* Tablas (QTableWidget) */
 QTableWidget {
     background-color: #ffffff;
-    alternate-background-color: #f9f7fe;
+    alternate-background-color: #E7DFF7;
     border: 1px solid #C6B4EE;
     border-radius: 5px;
     gridline-color: #E7DFF7;
@@ -472,7 +472,7 @@ QTableWidget::item {
             <item>
              <widget class="QLabel" name="lblKpi4Title">
               <property name="text">
-               <string>VENDEDORES ACTIVOS</string>
+               <string>USUARIOS REGISTRADOS</string>
               </property>
               <property name="kpiLabel" stdset="0">
                <bool>true</bool>
@@ -507,7 +507,7 @@ QTableWidget::item {
        <item>
         <widget class="QTabWidget" name="tabWidget">
          <property name="currentIndex">
-          <number>0</number>
+          <number>1</number>
          </property>
          <widget class="QWidget" name="tabInventario">
           <attribute name="title">
@@ -987,22 +987,17 @@ QTableWidget::item {
              </column>
              <column>
               <property name="text">
-               <string>Caja asignada</string>
+               <string>Correo</string>
               </property>
              </column>
              <column>
               <property name="text">
-               <string>Turno</string>
+               <string>Rol</string>
               </property>
              </column>
              <column>
               <property name="text">
-               <string>Ventas hoy</string>
-              </property>
-             </column>
-             <column>
-              <property name="text">
-               <string>Estado</string>
+               <string>Ventas PDV hoy</string>
               </property>
              </column>
              <item row="0" column="0">
@@ -1030,11 +1025,6 @@ QTableWidget::item {
                <string>$8,290 MXN</string>
               </property>
              </item>
-             <item row="0" column="5">
-              <property name="text">
-               <string>Activo</string>
-              </property>
-             </item>
              <item row="1" column="0">
               <property name="text">
                <string>VND-02</string>
@@ -1058,11 +1048,6 @@ QTableWidget::item {
              <item row="1" column="4">
               <property name="text">
                <string>$6,160 MXN</string>
-              </property>
-             </item>
-             <item row="1" column="5">
-              <property name="text">
-               <string>Activo</string>
               </property>
              </item>
              <item row="2" column="0">
@@ -1090,11 +1075,6 @@ QTableWidget::item {
                <string>$4,000 MXN</string>
               </property>
              </item>
-             <item row="2" column="5">
-              <property name="text">
-               <string>Activo</string>
-              </property>
-             </item>
              <item row="3" column="0">
               <property name="text">
                <string>VND-04</string>
@@ -1118,11 +1098,6 @@ QTableWidget::item {
              <item row="3" column="4">
               <property name="text">
                <string>$0 MXN</string>
-              </property>
-             </item>
-             <item row="3" column="5">
-              <property name="text">
-               <string>Descanso</string>
               </property>
              </item>
             </widget>
@@ -1250,7 +1225,7 @@ QTableWidget::item {
              </column>
              <column>
               <property name="text">
-               <string>Hora</string>
+               <string>Fecha</string>
               </property>
              </column>
              <column>
@@ -1260,7 +1235,7 @@ QTableWidget::item {
              </column>
              <column>
               <property name="text">
-               <string>Artículos</string>
+               <string>Tipo</string>
               </property>
              </column>
              <column>

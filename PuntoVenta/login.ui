@@ -15,17 +15,17 @@
   </property>
   <property name="styleSheet">
    <string notr="true">QDialog {
-    background-color: #F8F9FA;
+    background-color: #E7DFF7;
 }
 QWidget {
-    color: #212529;
+    color: #2A1A5E;
 }
 QLabel {
-    color: #212529;
+    color: #2A1A5E;
     background-color: transparent;
 }
 QLabel#lblSubtitulo {
-    color: #6C757D;
+    color: #7B5FD1;
     font-size: 12px;
 }
 QLabel#lblError {
@@ -34,25 +34,28 @@ QLabel#lblError {
 }
 QFrame#frameLogin {
     background-color: #FFFFFF;
-    border: 1px solid #DCDFE4;
+    border: 1px solid #C6B4EE;
     border-radius: 8px;
 }
 QLineEdit, QComboBox {
     background-color: #FFFFFF;
-    color: #212529;
-    border: 1px solid #C8CDD5;
+    color: #2A1A5E;
+    border: 1px solid #C6B4EE;
     border-radius: 6px;
     padding: 0 10px;
     font-size: 13px;
 }
+QLineEdit:focus, QComboBox:focus {
+    border: 2px solid #7B5FD1;
+}
 QComboBox QAbstractItemView {
     background-color: #FFFFFF;
-    color: #212529;
-    selection-background-color: #212529;
+    color: #2A1A5E;
+    selection-background-color: #4E2FB0;
     selection-color: #FFFFFF;
 }
 QPushButton#btnIniciar {
-    background-color: #212529;
+    background-color: #4E2FB0;
     color: #FFFFFF;
     border: none;
     border-radius: 6px;
@@ -60,7 +63,10 @@ QPushButton#btnIniciar {
     font-size: 13px;
 }
 QPushButton#btnIniciar:hover {
-    background-color: #343A40;
+    background-color: #7B5FD1;
+}
+QPushButton#btnIniciar:pressed {
+    background-color: #2A1A5E;
 }</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayoutDialog">

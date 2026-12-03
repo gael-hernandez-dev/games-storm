@@ -6,7 +6,11 @@ import {
   actualizarProducto,
   eliminarProducto,
 } from '../controllers/productos.controller.js';
-import { verificarToken, requerirTipo } from '../middlewares/auth.middleware.js';
+import {
+  verificarToken,
+  requerirTipo,
+  requerirRol,
+} from '../middlewares/auth.middleware.js';
 
 const router = Router();
 
@@ -15,8 +19,14 @@ router.get('/', obtenerProductos);
 router.get('/:id', obtenerProductoPorId);
 
 // Rutas protegidas
-router.post('/', verificarToken, requerirTipo('USUARIO'), crearProducto);
-router.put('/:id', verificarToken, requerirTipo('USUARIO'), actualizarProducto);
-router.delete('/:id', verificarToken, requerirTipo('USUARIO'), eliminarProducto);
+const soloAdministradores = [
+  verificarToken,
+  requerirTipo('USUARIO'),
+  requerirRol('Admin', 'Administrador'),
+];
+
+router.post('/', ...soloAdministradores, crearProducto);
+router.put('/:id', ...soloAdministradores, actualizarProducto);
+router.delete('/:id', ...soloAdministradores, eliminarProducto);
 
 export default router;

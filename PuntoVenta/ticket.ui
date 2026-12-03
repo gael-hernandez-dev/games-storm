@@ -15,29 +15,29 @@
   </property>
   <property name="styleSheet">
    <string notr="true">QDialog {
-    background-color: #F8F9FA;
+    background-color: #E7DFF7;
 }
 QWidget {
-    color: #212529;
+    color: #2A1A5E;
 }
 QLabel {
-    color: #212529;
+    color: #2A1A5E;
     background-color: transparent;
 }
 QLabel#lblCambio {
-    color: #198754;
+    color: #4E2FB0;
     font-weight: bold;
     font-size: 13px;
 }
 QFrame#frameTicket {
     background-color: #FFFFFF;
-    border: 1px solid #DCDFE4;
+    border: 1px solid #C6B4EE;
     border-radius: 8px;
 }
 QPlainTextEdit {
-    background-color: #F8F9FA;
-    color: #212529;
-    border: 1px solid #DCDFE4;
+    background-color: #E7DFF7;
+    color: #2A1A5E;
+    border: 1px solid #C6B4EE;
     border-radius: 6px;
     padding: 8px;
     font-family: Menlo, monospace;
@@ -45,14 +45,17 @@ QPlainTextEdit {
 }
 QLineEdit {
     background-color: #FFFFFF;
-    color: #212529;
-    border: 1px solid #C8CDD5;
+    color: #2A1A5E;
+    border: 1px solid #C6B4EE;
     border-radius: 6px;
     padding: 0 10px;
     font-size: 13px;
 }
+QLineEdit:focus {
+    border: 2px solid #7B5FD1;
+}
 QPushButton#btnConfirmar {
-    background-color: #212529;
+    background-color: #4E2FB0;
     color: #FFFFFF;
     border: none;
     border-radius: 6px;
@@ -60,23 +63,26 @@ QPushButton#btnConfirmar {
     font-size: 13px;
 }
 QPushButton#btnConfirmar:hover {
-    background-color: #343A40;
+    background-color: #7B5FD1;
+}
+QPushButton#btnConfirmar:pressed {
+    background-color: #2A1A5E;
 }
 QPushButton#btnCerrar {
     background-color: #FFFFFF;
-    color: #212529;
-    border: 1px solid #C8CDD5;
+    color: #4E2FB0;
+    border: 1px solid #A48AE0;
     border-radius: 6px;
     font-size: 13px;
 }
 QPushButton#btnCerrar:hover {
-    background-color: #F1F3F5;
+    background-color: #E7DFF7;
 }
 QMessageBox {
     background-color: #FFFFFF;
 }
 QMessageBox QLabel {
-    color: #212529;
+    color: #2A1A5E;
 }</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayoutRoot">
