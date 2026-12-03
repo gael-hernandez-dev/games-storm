@@ -6,7 +6,11 @@ import {
   loginUsuario,
   obtenerPerfil,
 } from '../controllers/auth.controller.js';
-import { verificarToken } from '../middlewares/auth.middleware.js';
+import {
+  verificarToken,
+  requerirTipo,
+  requerirRol,
+} from '../middlewares/auth.middleware.js';
 
 const router = Router();
 
@@ -15,7 +19,13 @@ router.post('/clientes/registro', registrarCliente);
 router.post('/clientes/login', loginCliente);
 
 // Usuarios (Personal PDV)
-router.post('/usuarios/registro', registrarUsuario);
+router.post(
+  '/usuarios/registro',
+  verificarToken,
+  requerirTipo('USUARIO'),
+  requerirRol('Admin', 'Administrador'),
+  registrarUsuario,
+);
 router.post('/usuarios/login', loginUsuario);
 
 // Verificar sesión activa (requiere header Authorization: Bearer <token>)

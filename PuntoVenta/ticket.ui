@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>TicketDialog</class>
+ <widget class="QDialog" name="TicketDialog">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>480</width>
+    <height>520</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>GamesStorm — Confirmar cobro y ticket</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">QDialog {
+    background-color: #E7DFF7;
+}
+QWidget {
+    color: #2A1A5E;
+}
+QLabel {
+    color: #2A1A5E;
+    background-color: transparent;
+}
+QLabel#lblCambio {
+    color: #4E2FB0;
+    font-weight: bold;
+    font-size: 13px;
+}
+QFrame#frameTicket {
+    background-color: #FFFFFF;
+    border: 1px solid #C6B4EE;
+    border-radius: 8px;
+}
+QPlainTextEdit {
+    background-color: #E7DFF7;
+    color: #2A1A5E;
+    border: 1px solid #C6B4EE;
+    border-radius: 6px;
+    padding: 8px;
+    font-family: Menlo, monospace;
+    font-size: 12px;
+}
+QLineEdit {
+    background-color: #FFFFFF;
+    color: #2A1A5E;
+    border: 1px solid #C6B4EE;
+    border-radius: 6px;
+    padding: 0 10px;
+    font-size: 13px;
+}
+QLineEdit:focus {
+    border: 2px solid #7B5FD1;
+}
+QPushButton#btnConfirmar {
+    background-color: #4E2FB0;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 13px;
+}
+QPushButton#btnConfirmar:hover {
+    background-color: #7B5FD1;
+}
+QPushButton#btnConfirmar:pressed {
+    background-color: #2A1A5E;
+}
+QPushButton#btnCerrar {
+    background-color: #FFFFFF;
+    color: #4E2FB0;
+    border: 1px solid #A48AE0;
+    border-radius: 6px;
+    font-size: 13px;
+}
+QPushButton#btnCerrar:hover {
+    background-color: #E7DFF7;
+}
+QMessageBox {
+    background-color: #FFFFFF;
+}
+QMessageBox QLabel {
+    color: #2A1A5E;
+}</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayoutRoot">
+   <property name="leftMargin">
+    <number>18</number>
+   </property>
+   <property name="topMargin">
+    <number>18</number>
+   </property>
+   <property name="rightMargin">
+    <number>18</number>
+   </property>
+   <property name="bottomMargin">
+    <number>18</number>
+   </property>
+   <item>
+    <widget class="QFrame" name="frameTicket">
+     <property name="frameShape">
+      <enum>QFrame::StyledPanel</enum>
+     </property>
+     <layout class="QVBoxLayout" name="verticalLayoutContenido">
+      <property name="spacing">
+       <number>10</number>
+      </property>
+      <property name="leftMargin">
+       <number>16</number>
+      </property>
+      <property name="topMargin">
+       <number>16</number>
+      </property>
+      <property name="rightMargin">
+       <number>16</number>
+      </property>
+      <property name="bottomMargin">
+       <number>16</number>
+      </property>
+      <item>
+       <widget class="QLabel" name="lblTituloTicket">
+        <property name="font">
+         <font>
+          <pointSize>14</pointSize>
+          <bold>true</bold>
+         </font>
+        </property>
+        <property name="text">
+         <string>Confirmar cobro — Ticket</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPlainTextEdit" name="txtResumen">
+        <property name="readOnly">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="lblCliente">
+        <property name="text">
+         <string>ID Cliente (opcional)</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLineEdit" name="txtClienteId">
+        <property name="minimumSize">
+         <size>
+          <width>0</width>
+          <height>36</height>
+         </size>
+        </property>
+        <property name="placeholderText">
+         <string>Dejar vacío para público general</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="lblPagoExtra">
+        <property name="text">
+         <string>Monto recibido ($ MXN)</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLineEdit" name="txtPagoExtra">
+        <property name="minimumSize">
+         <size>
+          <width>0</width>
+          <height>36</height>
+         </size>
+        </property>
+        <property name="placeholderText">
+         <string>Ej. 1500</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="lblCambio">
+        <property name="text">
+         <string/>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayoutBotones">
+        <item>
+         <widget class="QPushButton" name="btnCerrar">
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>40</height>
+           </size>
+          </property>
+          <property name="text">
+           <string>Cancelar</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="btnConfirmar">
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>40</height>
+           </size>
+          </property>
+          <property name="text">
+           <string>Confirmar venta</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

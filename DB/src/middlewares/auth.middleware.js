@@ -26,3 +26,14 @@ export const requerirTipo = (...tiposPermitidos) => {
     next();
   };
 };
+
+export const requerirRol = (...rolesPermitidos) => {
+  const rolesNormalizados = rolesPermitidos.map((rol) => rol.toLocaleLowerCase());
+  return (req, res, next) => {
+    const rol = req.auth?.rol?.toLocaleLowerCase();
+    if (!rol || !rolesNormalizados.includes(rol)) {
+      return res.status(403).json({ mensaje: 'Se requiere un rol administrador' });
+    }
+    next();
+  };
+};

@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>LoginDialog</class>
+ <widget class="QDialog" name="LoginDialog">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>420</width>
+    <height>380</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>GamesStorm — Iniciar sesión</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">QDialog {
+    background-color: #E7DFF7;
+}
+QWidget {
+    color: #2A1A5E;
+}
+QLabel {
+    color: #2A1A5E;
+    background-color: transparent;
+}
+QLabel#lblSubtitulo {
+    color: #7B5FD1;
+    font-size: 12px;
+}
+QLabel#lblError {
+    color: #DC3545;
+    font-size: 12px;
+}
+QFrame#frameLogin {
+    background-color: #FFFFFF;
+    border: 1px solid #C6B4EE;
+    border-radius: 8px;
+}
+QLineEdit, QComboBox {
+    background-color: #FFFFFF;
+    color: #2A1A5E;
+    border: 1px solid #C6B4EE;
+    border-radius: 6px;
+    padding: 0 10px;
+    font-size: 13px;
+}
+QLineEdit:focus, QComboBox:focus {
+    border: 2px solid #7B5FD1;
+}
+QComboBox QAbstractItemView {
+    background-color: #FFFFFF;
+    color: #2A1A5E;
+    selection-background-color: #4E2FB0;
+    selection-color: #FFFFFF;
+}
+QPushButton#btnIniciar {
+    background-color: #4E2FB0;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 13px;
+}
+QPushButton#btnIniciar:hover {
+    background-color: #7B5FD1;
+}
+QPushButton#btnIniciar:pressed {
+    background-color: #2A1A5E;
+}</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayoutDialog">
+   <property name="leftMargin">
+    <number>20</number>
+   </property>
+   <property name="topMargin">
+    <number>20</number>
+   </property>
+   <property name="rightMargin">
+    <number>20</number>
+   </property>
+   <property name="bottomMargin">
+    <number>20</number>
+   </property>
+   <item>
+    <widget class="QFrame" name="frameLogin">
+     <property name="frameShape">
+      <enum>QFrame::StyledPanel</enum>
+     </property>
+     <layout class="QVBoxLayout" name="verticalLayoutForm">
+      <property name="spacing">
+       <number>10</number>
+      </property>
+      <property name="leftMargin">
+       <number>20</number>
+      </property>
+      <property name="topMargin">
+       <number>20</number>
+      </property>
+      <property name="rightMargin">
+       <number>20</number>
+      </property>
+      <property name="bottomMargin">
+       <number>20</number>
+      </property>
+      <item>
+       <widget class="QLabel" name="lblTitulo">
+        <property name="font">
+         <font>
+          <pointSize>15</pointSize>
+          <bold>true</bold>
+         </font>
+        </property>
+        <property name="text">
+         <string>GamesStorm — Punto de Venta</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="lblSubtitulo">
+        <property name="text">
+         <string>Acceso para Empleados y Administradores</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="lblCorreo">
+        <property name="text">
+         <string>Correo</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLineEdit" name="txtCorreo">
+        <property name="minimumSize">
+         <size>
+          <width>0</width>
+          <height>36</height>
+         </size>
+        </property>
+        <property name="placeholderText">
+         <string>empleado@gamesstorm.com</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="lblPassword">
+        <property name="text">
+         <string>Contraseña</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLineEdit" name="txtPassword">
+        <property name="minimumSize">
+         <size>
+          <width>0</width>
+          <height>36</height>
+         </size>
+        </property>
+        <property name="echoMode">
+         <enum>QLineEdit::Password</enum>
+        </property>
+        <property name="placeholderText">
+         <string>Ingresa tu contraseña</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="lblCaja">
+        <property name="text">
+         <string>Caja</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QComboBox" name="cmbCaja">
+        <property name="minimumSize">
+         <size>
+          <width>0</width>
+          <height>36</height>
+         </size>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="lblError">
+        <property name="text">
+         <string/>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="btnIniciar">
+        <property name="minimumSize">
+         <size>
+          <width>0</width>
+          <height>40</height>
+         </size>
+        </property>
+        <property name="text">
+         <string>Iniciar sesión</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

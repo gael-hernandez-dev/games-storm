@@ -1,6 +1,6 @@
-import { cargarDatosCatalogo, registrarCompra } from "./database.js";
+import { cargarDatosCatalogo } from "./database.js";
 
-// Constantes de presentación compartidas por tarjetas, carrito y resumen.
+// Constantes de presentación compartidas por las tarjetas y el carrito de demostración.
 const FORMATEADOR_MONEDA = new Intl.NumberFormat("es-MX", {
     style: "currency",
     currency: "MXN"
@@ -118,10 +118,6 @@ class CarritoCompras {
         this.articulos = this.articulos.filter((articulo) => articulo.identificador !== identificador);
     }
 
-    /** Vacía el carrito después de completar una compra. */
-    vaciar() {
-        this.articulos = [];
-    }
 }
 
 /**
@@ -132,7 +128,6 @@ class CatalogoApp {
     constructor() {
         this.productos = [];
         this.categorias = [];
-        this.metodosPago = [];
         this.carrito = new CarritoCompras();
         this.categoriaSeleccionada = "Todos";
         this.busqueda = "";
@@ -143,8 +138,6 @@ class CatalogoApp {
 
     /** Reúne en un solo objeto los nodos HTML que usa la aplicación. */
     obtenerElementos() {
-        const formularioPago = document.getElementById("formulario-pago");
-
         return {
             cuadricula: document.getElementById("cuadricula-productos"),
             campoBusqueda: document.getElementById("campo-busqueda"),
@@ -162,18 +155,7 @@ class CatalogoApp {
             avisoCarritoVacio: document.getElementById("carrito-vacio"),
             contadorCarrito: document.getElementById("contador-carrito"),
             cantidadCarrito: document.getElementById("cantidad-carrito"),
-            totalCarrito: document.getElementById("total-carrito"),
-            botonPago: document.getElementById("boton-pago"),
-            modalPago: document.getElementById("modal-pago"),
-            formularioPago,
-            selectorMetodoPago: document.getElementById("metodo-pago"),
-            mensajePago: document.getElementById("mensaje-pago"),
-            botonEnviarPago: formularioPago.querySelector('button[type="submit"]'),
-            subtotalPago: document.getElementById("subtotal-pago"),
-            totalPago: document.getElementById("total-pago"),
-            botonTotalPago: document.getElementById("boton-total-pago"),
-            cantidadResumen: document.getElementById("cantidad-resumen"),
-            lineasResumen: document.getElementById("lineas-resumen")
+            totalCarrito: document.getElementById("total-carrito")
         };
     }
 
@@ -233,11 +215,6 @@ class CatalogoApp {
         elementos.fondoPanel.addEventListener("click", () => this.cerrarPanel());
         document.addEventListener("keydown", (evento) => this.manejarTecla(evento));
 
-        elementos.botonPago.addEventListener("click", () => this.abrirPago());
-        elementos.formularioPago.addEventListener("submit", (evento) => this.enviarCompra(evento));
-        elementos.modalPago.addEventListener("cancel", () => this.limpiarFormularioPago());
-        document.getElementById("cerrar-pago").addEventListener("click", () => this.cerrarPago());
-        document.getElementById("cancelar-pago").addEventListener("click", () => this.cerrarPago());
     }
 
     /** Carga datos de la API y actualiza la interfaz; muestra errores al usuario. */
@@ -254,9 +231,7 @@ class CatalogoApp {
                 color: COLORES_PRODUCTO[indice % COLORES_PRODUCTO.length]
             }));
             this.categorias = datos.categorias;
-            this.metodosPago = datos.metodosPago;
             this.dibujarCategorias();
-            this.dibujarMetodosPago();
             mensajeConexion.hidden = true;
             this.dibujarCatalogo();
             this.dibujarCarrito();
@@ -340,16 +315,6 @@ class CatalogoApp {
                 </button>`).join("")}`;
     }
 
-    /** Carga las opciones de pago en el selector del formulario. */
-    dibujarMetodosPago() {
-        const selector = this.elementos.selectorMetodoPago;
-        selector.replaceChildren(new Option("Selecciona un método de pago", ""));
-
-        this.metodosPago.forEach((metodo) => {
-            selector.add(new Option(metodo.metodo_pago, metodo.id_metodo_pago));
-        });
-    }
-
     /** Guarda el filtro elegido y vuelve a dibujar el botón y los resultados. */
     seleccionarCategoria(categoria) {
         this.categoriaSeleccionada = categoria;
@@ -368,7 +333,6 @@ class CatalogoApp {
         elementos.totalCarrito.textContent = FORMATEADOR_MONEDA.format(subtotal);
         elementos.avisoCarritoVacio.hidden = cantidad !== 0;
         elementos.articulosCarrito.hidden = cantidad === 0;
-        elementos.botonPago.disabled = cantidad === 0;
         elementos.articulosCarrito.innerHTML = this.carrito.articulos.map((articulo) => {
             const producto = this.productos.find(
                 (elemento) => elemento.identificador === articulo.identificador
@@ -397,115 +361,6 @@ class CatalogoApp {
                 <button class="boton-quitar" type="button" data-quitar="${producto.identificador}"
                         aria-label="Eliminar ${escaparHtml(producto.nombre)} del carrito">×</button>
             </article>`;
-    }
-
-    /** Calcula y presenta las líneas y totales antes de enviar el pedido. */
-    dibujarResumenPago() {
-        const elementos = this.elementos;
-        const cantidad = this.carrito.cantidadTotal;
-        const subtotal = this.carrito.obtenerSubtotal(this.productos);
-
-        elementos.cantidadResumen.textContent =
-            `${cantidad} ${cantidad === 1 ? "artículo" : "artículos"}`;
-        elementos.lineasResumen.innerHTML = this.carrito.articulos.map((articulo) => {
-            const producto = this.productos.find(
-                (elemento) => elemento.identificador === articulo.identificador
-            );
-            if (!producto) {
-                return "";
-            }
-
-            return `
-                <div class="linea-resumen">
-                    <span class="icono-resumen ${producto.color}" aria-hidden="true">${obtenerIcono(producto.categoria)}</span>
-                    <div>
-                        <h4>${escaparHtml(producto.nombre)}</h4>
-                        <p>Cantidad: ${articulo.cantidad}</p>
-                    </div>
-                    <strong>${FORMATEADOR_MONEDA.format(producto.precio * articulo.cantidad)}</strong>
-                </div>`;
-        }).join("");
-        elementos.subtotalPago.textContent = FORMATEADOR_MONEDA.format(subtotal);
-        elementos.totalPago.textContent = FORMATEADOR_MONEDA.format(subtotal);
-        elementos.botonTotalPago.textContent = FORMATEADOR_MONEDA.format(subtotal);
-    }
-
-    /** Abre el formulario solo cuando hay productos y métodos de pago cargados. */
-    abrirPago() {
-        if (this.carrito.cantidadTotal === 0 || this.metodosPago.length === 0) {
-            return;
-        }
-
-        this.dibujarResumenPago();
-        this.elementos.modalPago.showModal();
-        document.getElementById("correo-cliente").focus();
-    }
-
-    /**
-     * Convierte el formulario y el carrito al formato de la API.
-     * La API valida existencias y guarda el ticket y el pago como pendientes.
-     */
-    async enviarCompra(evento) {
-        evento.preventDefault();
-        const elementos = this.elementos;
-        const formulario = new FormData(elementos.formularioPago);
-        const compra = {
-            correo: formulario.get("correo"),
-            metodo_pago_id: Number(formulario.get("metodo_pago_id")),
-            direccion: {
-                codigo_postal: formulario.get("codigo_postal"),
-                estado: formulario.get("estado"),
-                ciudad: formulario.get("ciudad"),
-                colonia: formulario.get("colonia"),
-                calle: formulario.get("calle"),
-                numero_exterior: formulario.get("numero_exterior"),
-                numero_interior: formulario.get("numero_interior"),
-                referencias: formulario.get("referencias")
-            },
-            productos: this.carrito.articulos.map((articulo) => ({
-                producto_id: Number(articulo.identificador),
-                cantidad: articulo.cantidad
-            }))
-        };
-
-        // Evita envíos duplicados mientras la API procesa la transacción.
-        elementos.botonEnviarPago.disabled = true;
-        elementos.mensajePago.hidden = true;
-
-        try {
-            const resultado = await registrarCompra(compra);
-            // Limpia la interfaz solo después de confirmar el registro del pedido.
-            this.carrito.vaciar();
-            this.dibujarCarrito();
-            this.limpiarFormularioPago();
-            elementos.modalPago.close();
-            if (this.panelAbierto) {
-                this.cerrarPanel();
-            }
-            await this.cargarCatalogo();
-            window.alert(
-                `Pedido #${resultado.id_ticket} registrado como ${resultado.estado}. ` +
-                `Total: ${FORMATEADOR_MONEDA.format(resultado.total)}.`
-            );
-        } catch (error) {
-            elementos.mensajePago.textContent = error.message;
-            elementos.mensajePago.hidden = false;
-        } finally {
-            elementos.botonEnviarPago.disabled = false;
-        }
-    }
-
-    /** Borra datos del formulario y cualquier error previo. */
-    limpiarFormularioPago() {
-        this.elementos.formularioPago.reset();
-        this.elementos.mensajePago.textContent = "";
-        this.elementos.mensajePago.hidden = true;
-    }
-
-    /** Cierra el diálogo de pago después de limpiar sus datos. */
-    cerrarPago() {
-        this.limpiarFormularioPago();
-        this.elementos.modalPago.close();
     }
 
     /** Abre el panel solicitado, oculta el otro y transfiere el foco. */
@@ -565,11 +420,6 @@ class CatalogoApp {
 
     /** Atiende Escape y el atajo Ctrl/Ctrl+K para buscar. */
     manejarTecla(evento) {
-        if (evento.key === "Escape" && this.elementos.modalPago.open) {
-            this.limpiarFormularioPago();
-            return;
-        }
-
         if (evento.key === "Escape" && this.panelAbierto) {
             this.cerrarPanel();
         }
