@@ -1,7 +1,7 @@
 import sys
 import csv
 import os
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from PyQt6 import uic
 from PyQt6.QtWidgets import (
@@ -433,7 +433,9 @@ class AdminGamesStorm(QMainWindow):
             vendedor = venta.get("vendedor") or "Web/Cliente"
             metodo_pago = ", ".join(venta["metodos_pago"]) or "N/A"
             self.tblVentas.setItem(r, 0, QTableWidgetItem(f"V-{venta['id_venta']:04d}"))
-            self.tblVentas.setItem(r, 1, QTableWidgetItem(str(venta["fecha_venta"])))
+            fecha = datetime.fromisoformat(
+                str(venta["fecha_venta"]).replace("Z", "+00:00")).strftime("%d-%m-%Y %H:%M")
+            self.tblVentas.setItem(r, 1, QTableWidgetItem(fecha))
             self.tblVentas.setItem(r, 2, QTableWidgetItem(vendedor))
             self.tblVentas.setItem(r, 3, QTableWidgetItem(venta["tipo_venta"]))
             self.tblVentas.setItem(r, 4, QTableWidgetItem(metodo_pago))
