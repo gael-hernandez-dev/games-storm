@@ -183,6 +183,63 @@ class VentaModelo extends ModeloBase {
       conn.release();
     }
   }
+
+  async cancelarPedidoCliente(idVenta, clienteId) {
+    const conn = await db.getConnection();
+
+    try {
+      await conn.beginTransaction();
+
+      const [ventas] = await conn.query(
+        "SELECT id_venta, estado FROM venta WHERE id_venta = ? AND cliente_id = ? FOR UPDATE",
+        [idVenta, clienteId],
+      );
+
+      if (ventas.length === 0) {
+        await conn.rollback();
+        return { ok: false, status: 404, mensaje: "Pedido no encontrado." };
+      }
+
+      if (ventas[0].estado.toLowerCase() !== "pendiente") {
+        await conn.rollback();
+        return {
+          ok: false,
+          status: 400,
+          mensaje: "Solo puedes cancelar pedidos pendientes.",
+        };
+      }
+
+      // Devuelve el stock de los productos de esa venta
+      const [detalles] = await conn.query(
+        "SELECT producto_id, cantidad FROM detalle_venta WHERE venta_id = ?",
+        [idVenta],
+      );
+
+      for (const det of detalles) {
+        await conn.query(
+          "UPDATE productos SET stock = stock + ? WHERE id_producto = ?",
+          [det.cantidad, det.producto_id],
+        );
+      }
+
+      await conn.query(
+        "UPDATE venta SET estado = 'Cancelado' WHERE id_venta = ?",
+        [idVenta],
+      );
+
+      await conn.commit();
+      return {
+        ok: true,
+        status: 200,
+        mensaje: "Pedido cancelado correctamente.",
+      };
+    } catch (error) {
+      await conn.rollback();
+      throw error;
+    } finally {
+      conn.release();
+    }
+  }
 }
 
 export const ventaModelo = new VentaModelo();

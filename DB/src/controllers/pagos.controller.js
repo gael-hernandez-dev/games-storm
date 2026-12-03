@@ -1,11 +1,11 @@
-import { MercadoPagoConfig, Preference, Payment } from 'mercadopago';
-import { carritoModelo } from '../models/carrito.model.js';
-import { ventaModelo } from '../models/ventas.model.js';
-import { pagoModelo } from '../models/pagos.model.js';
+import { MercadoPagoConfig, Preference, Payment } from "mercadopago";
+import { carritoModelo } from "../models/carrito.model.js";
+import { ventaModelo } from "../models/ventas.model.js";
+import { pagoModelo } from "../models/pagos.model.js";
 
 const obtenerClienteMP = () => {
   if (!process.env.MP_ACCESS_TOKEN) {
-    throw new Error('Falta configurar MP_ACCESS_TOKEN en el archivo .env');
+    throw new Error("Falta configurar MP_ACCESS_TOKEN en el archivo .env");
   }
   return new MercadoPagoConfig({
     accessToken: process.env.MP_ACCESS_TOKEN,
@@ -15,10 +15,19 @@ const obtenerClienteMP = () => {
 // 1. Cobro manual/mixto en PDV (opcional, el cobro normal ya va en POST /api/ventas/pdv)
 export const registrarPagoPDV = async (req, res) => {
   try {
-    const { venta_id, metodo_pago_id, monto, referencia_externa = null } = req.body;
+    const {
+      venta_id,
+      metodo_pago_id,
+      monto,
+      referencia_externa = null,
+    } = req.body;
 
     if (!venta_id || !metodo_pago_id || !monto || monto <= 0) {
-      return res.status(400).json({ mensaje: 'venta_id, metodo_pago_id y monto valido son obligatorios' });
+      return res
+        .status(400)
+        .json({
+          mensaje: "venta_id, metodo_pago_id y monto valido son obligatorios",
+        });
     }
 
     const id_pago = await pagoModelo.crear({
@@ -26,13 +35,13 @@ export const registrarPagoPDV = async (req, res) => {
       metodo_pago_id,
       monto,
       referencia_externa,
-      estado_pago: 'Aprobado',
+      estado_pago: "Aprobado",
     });
 
-    res.status(201).json({ mensaje: 'Pago registrado correctamente', id_pago });
+    res.status(201).json({ mensaje: "Pago registrado correctamente", id_pago });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ mensaje: 'Error al registrar el pago en PDV' });
+    res.status(500).json({ mensaje: "Error al registrar el pago en PDV" });
   }
 };
 
@@ -43,7 +52,7 @@ export const crearPreferenciaMP = async (req, res) => {
     const carrito = await carritoModelo.obtenerDetalle(req.auth.id);
 
     if (carrito.items.length === 0) {
-      return res.status(400).json({ mensaje: 'Tu carrito esta vacio' });
+      return res.status(400).json({ mensaje: "Tu carrito esta vacio" });
     }
 
     const mpClient = obtenerClienteMP();
@@ -59,8 +68,8 @@ export const crearPreferenciaMP = async (req, res) => {
       usuario_id: null,
       cliente_id: req.auth.id,
       direccion_id,
-      estado: 'Pendiente',
-      tipo_venta: 'WEB',
+      estado: "Pendiente",
+      tipo_venta: "WEB",
       items: itemsVenta,
       vaciarCarritoCliente: true,
     });
@@ -70,29 +79,29 @@ export const crearPreferenciaMP = async (req, res) => {
       venta_id: venta.id_venta,
       metodo_pago_id,
       monto: venta.total,
-      estado_pago: 'Pendiente',
+      estado_pago: "Pendiente",
     });
 
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5500';
+    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5500";
     const body = {
       items: carrito.items.map((item) => ({
         id: String(item.producto_id),
         title: item.nombre,
         quantity: Number(item.cantidad),
         unit_price: Number(item.precio),
-        currency_id: 'MXN',
+        currency_id: "MXN",
       })),
       external_reference: String(venta.id_venta),
       back_urls: {
-        success: `${frontendUrl}/pago-exitoso.html`,
-        failure: `${frontendUrl}/pago-fallido.html`,
-        pending: `${frontendUrl}/pago-pendiente.html`,
+        success: `${frontendUrl}/ResultadoPago.html?resultado=exitoso`,
+        failure: `${frontendUrl}/ResultadoPago.html?resultado=fallido`,
+        pending: `${frontendUrl}/ResultadoPago.html?resultado=pendiente`,
       },
     };
 
     // Mercado Pago solo permite auto_return con URLs https
-    if (frontendUrl.startsWith('https://')) {
-      body.auto_return = 'approved';
+    if (frontendUrl.startsWith("https://")) {
+      body.auto_return = "approved";
     }
 
     if (process.env.WEBHOOK_URL) {
@@ -103,7 +112,7 @@ export const crearPreferenciaMP = async (req, res) => {
     const mpResponse = await preference.create({ body });
 
     res.status(201).json({
-      mensaje: 'Preferencia de pago generada',
+      mensaje: "Preferencia de pago generada",
       id_venta: venta.id_venta,
       total: venta.total,
       preference_id: mpResponse.id,
@@ -112,7 +121,11 @@ export const crearPreferenciaMP = async (req, res) => {
     });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ mensaje: error.message || 'Error al crear preferencia de Mercado Pago' });
+    res
+      .status(500)
+      .json({
+        mensaje: error.message || "Error al crear preferencia de Mercado Pago",
+      });
   }
 };
 
@@ -122,7 +135,7 @@ export const webhookMercadoPago = async (req, res) => {
     const tipo = req.body?.type || req.query?.topic;
     const paymentId = req.body?.data?.id || req.query?.id;
 
-    if (tipo === 'payment' && paymentId) {
+    if (tipo === "payment" && paymentId) {
       const mpClient = obtenerClienteMP();
       const paymentApi = new Payment(mpClient);
       const pagoMP = await paymentApi.get({ id: paymentId });
@@ -130,30 +143,30 @@ export const webhookMercadoPago = async (req, res) => {
       const ventaId = Number(pagoMP.external_reference);
       if (ventaId) {
         const mapaEstados = {
-          approved: 'Aprobado',
-          rejected: 'Rechazado',
-          cancelled: 'Rechazado',
-          refunded: 'Reembolsado',
+          approved: "Aprobado",
+          rejected: "Rechazado",
+          cancelled: "Rechazado",
+          refunded: "Reembolsado",
         };
 
-        const estadoPago = mapaEstados[pagoMP.status] || 'Pendiente';
+        const estadoPago = mapaEstados[pagoMP.status] || "Pendiente";
 
         await pagoModelo.actualizarPorVenta(ventaId, {
           referencia_externa: String(pagoMP.id),
           estado_pago: estadoPago,
         });
 
-        if (estadoPago === 'Aprobado') {
-          await pagoModelo.actualizarEstadoVenta(ventaId, 'Completado');
-        } else if (estadoPago === 'Rechazado') {
-          await pagoModelo.actualizarEstadoVenta(ventaId, 'Cancelado');
+        if (estadoPago === "Aprobado") {
+          await pagoModelo.actualizarEstadoVenta(ventaId, "Completado");
+        } else if (estadoPago === "Rechazado") {
+          await pagoModelo.actualizarEstadoVenta(ventaId, "Cancelado");
         }
       }
     }
 
     res.sendStatus(200);
   } catch (error) {
-    console.error('Error en webhook MP:', error);
+    console.error("Error en webhook MP:", error);
     res.sendStatus(500);
   }
 };
