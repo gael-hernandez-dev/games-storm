@@ -4,15 +4,19 @@ import {
   obtenerProductoPorId,
   crearProducto,
   actualizarProducto,
-  eliminarProducto
+  eliminarProducto,
 } from '../controllers/productos.controller.js';
+import { verificarToken, requerirTipo } from '../middlewares/auth.middleware.js';
 
 const router = Router();
 
+// Rutas públicas
 router.get('/', obtenerProductos);
 router.get('/:id', obtenerProductoPorId);
-router.post('/', crearProducto);
-router.put('/:id', actualizarProducto);
-router.delete('/:id', eliminarProducto);
+
+// Rutas protegidas
+router.post('/', verificarToken, requerirTipo('USUARIO'), crearProducto);
+router.put('/:id', verificarToken, requerirTipo('USUARIO'), actualizarProducto);
+router.delete('/:id', verificarToken, requerirTipo('USUARIO'), eliminarProducto);
 
 export default router;

@@ -1,0 +1,1380 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>AdminWindow</class>
+ <widget class="QMainWindow" name="AdminWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1200</width>
+    <height>700</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>GamesStorm — Panel de Administración</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">QMainWindow {
+    background-color: #f9f7fe;
+    font-family: &quot;Segoe UI&quot;, &quot;Roboto&quot;, &quot;Inter&quot;, sans-serif;
+}
+
+/* Barra superior */
+QFrame#headerFrame {
+    background-color: #4E2FB0;
+    border-bottom: 2px solid #7B5FD1;
+}
+QLabel#lblTitulo {
+    font-size: 18px;
+    font-weight: bold;
+    color: #ffffff;
+}
+QLabel#lblAdminInfo {
+    font-size: 13px;
+    color: #E7DFF7;
+}
+QPushButton#btnCerrarSesion {
+    background-color: #7B5FD1;
+    color: #ffffff;
+    border: 1px solid #A48AE0;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 6px 14px;
+}
+QPushButton#btnCerrarSesion:hover {
+    background-color: #A48AE0;
+}
+
+/* Tarjetas KPI */
+QFrame[kpiCard=&quot;true&quot;] {
+    background-color: #ffffff;
+    border: 1px solid #C6B4EE;
+    border-left: 5px solid #4E2FB0;
+    border-radius: 6px;
+}
+QFrame#kpiAlert {
+    background-color: #ffffff;
+    border: 1px solid #C6B4EE;
+    border-left: 5px solid #7B5FD1;
+    border-radius: 6px;
+}
+QLabel[kpiLabel=&quot;true&quot;] {
+    font-size: 12px;
+    font-weight: 600;
+    color: #7B5FD1;
+}
+QLabel[kpiValue=&quot;true&quot;] {
+    font-size: 22px;
+    font-weight: bold;
+    color: #2A1A5E;
+}
+QLabel[kpiSub=&quot;true&quot;] {
+    font-size: 11px;
+    color: #A48AE0;
+}
+
+/* Pestañas (QTabWidget) */
+QTabWidget::pane {
+    background-color: #ffffff;
+    border: 1px solid #C6B4EE;
+    border-radius: 6px;
+    top: -1px;
+}
+QTabBar::tab {
+    background-color: #E7DFF7;
+    color: #4E2FB0;
+    border: 1px solid #C6B4EE;
+    border-bottom: none;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    padding: 10px 22px;
+    margin-right: 4px;
+    font-size: 13px;
+    font-weight: bold;
+}
+QTabBar::tab:selected {
+    background-color: #4E2FB0;
+    color: #ffffff;
+    border: 1px solid #4E2FB0;
+}
+QTabBar::tab:hover:!selected {
+    background-color: #C6B4EE;
+}
+
+/* Buscadores y ComboBox */
+QLineEdit, QComboBox {
+    background-color: #ffffff;
+    border: 1px solid #C6B4EE;
+    border-radius: 5px;
+    padding: 7px 12px;
+    font-size: 13px;
+    color: #2A1A5E;
+}
+QLineEdit:focus, QComboBox:focus {
+    border: 2px solid #7B5FD1;
+}
+QComboBox::drop-down {
+    border: none;
+    width: 24px;
+}
+
+/* Botones principales */
+QPushButton[primaryBtn=&quot;true&quot;] {
+    background-color: #4E2FB0;
+    color: #ffffff;
+    border: none;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 8px 16px;
+}
+QPushButton[primaryBtn=&quot;true&quot;]:hover {
+    background-color: #7B5FD1;
+}
+
+/* Botones secundarios */
+QPushButton[secondaryBtn=&quot;true&quot;] {
+    background-color: #ffffff;
+    color: #4E2FB0;
+    border: 1px solid #A48AE0;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 14px;
+}
+QPushButton[secondaryBtn=&quot;true&quot;]:hover {
+    background-color: #E7DFF7;
+    border: 1px solid #7B5FD1;
+}
+
+/* Botones de acción destructiva suave */
+QPushButton[dangerBtn=&quot;true&quot;] {
+    background-color: #E7DFF7;
+    color: #4E2FB0;
+    border: 1px solid #C6B4EE;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 14px;
+}
+QPushButton[dangerBtn=&quot;true&quot;]:hover {
+    background-color: #A48AE0;
+    color: #ffffff;
+}
+
+/* Tablas (QTableWidget) */
+QTableWidget {
+    background-color: #ffffff;
+    alternate-background-color: #f9f7fe;
+    border: 1px solid #C6B4EE;
+    border-radius: 5px;
+    gridline-color: #E7DFF7;
+    font-size: 13px;
+    color: #2A1A5E;
+    selection-background-color: #E7DFF7;
+    selection-color: #4E2FB0;
+}
+QHeaderView::section {
+    background-color: #E7DFF7;
+    color: #4E2FB0;
+    font-weight: bold;
+    font-size: 13px;
+    padding: 10px 8px;
+    border: none;
+    border-bottom: 2px solid #C6B4EE;
+}
+QTableWidget::item {
+    padding: 6px 10px;
+}
+</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QVBoxLayout" name="mainLayout">
+    <property name="spacing">
+     <number>0</number>
+    </property>
+    <property name="leftMargin">
+     <number>0</number>
+    </property>
+    <property name="topMargin">
+     <number>0</number>
+    </property>
+    <property name="rightMargin">
+     <number>0</number>
+    </property>
+    <property name="bottomMargin">
+     <number>0</number>
+    </property>
+    <item>
+     <widget class="QFrame" name="headerFrame">
+      <property name="minimumSize">
+       <size>
+        <width>0</width>
+        <height>58</height>
+       </size>
+      </property>
+      <property name="maximumSize">
+       <size>
+        <width>16777215</width>
+        <height>58</height>
+       </size>
+      </property>
+      <layout class="QHBoxLayout" name="headerLayout">
+       <property name="spacing">
+        <number>16</number>
+       </property>
+       <property name="leftMargin">
+        <number>24</number>
+       </property>
+       <property name="rightMargin">
+        <number>24</number>
+       </property>
+       <item>
+        <widget class="QLabel" name="lblTitulo">
+         <property name="text">
+          <string>GamesStorm — Panel de Administración</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblAdminInfo">
+         <property name="text">
+          <string>Sucursal Centro · Administrador</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnCerrarSesion">
+         <property name="text">
+          <string>Cerrar sesión</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+    <item>
+     <widget class="QWidget" name="bodyWidget" native="true">
+      <layout class="QVBoxLayout" name="bodyLayout">
+       <property name="spacing">
+        <number>18</number>
+       </property>
+       <property name="leftMargin">
+        <number>24</number>
+       </property>
+       <property name="topMargin">
+        <number>20</number>
+       </property>
+       <property name="rightMargin">
+        <number>24</number>
+       </property>
+       <property name="bottomMargin">
+        <number>20</number>
+       </property>
+       <item>
+        <layout class="QHBoxLayout" name="kpiLayout">
+         <property name="spacing">
+          <number>16</number>
+         </property>
+         <item>
+          <widget class="QFrame" name="kpiVentas">
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>92</height>
+            </size>
+           </property>
+           <property name="kpiCard" stdset="0">
+            <bool>true</bool>
+           </property>
+           <layout class="QVBoxLayout" name="kpi1Layout">
+            <property name="leftMargin">
+             <number>16</number>
+            </property>
+            <property name="topMargin">
+             <number>12</number>
+            </property>
+            <property name="rightMargin">
+             <number>16</number>
+            </property>
+            <property name="bottomMargin">
+             <number>12</number>
+            </property>
+            <item>
+             <widget class="QLabel" name="lblKpi1Title">
+              <property name="text">
+               <string>VENTAS DEL DÍA</string>
+              </property>
+              <property name="kpiLabel" stdset="0">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="lblKpi1Val">
+              <property name="text">
+               <string>$18,450 MXN</string>
+              </property>
+              <property name="kpiValue" stdset="0">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="lblKpi1Sub">
+              <property name="text">
+               <string>14 tickets generados hoy</string>
+              </property>
+              <property name="kpiSub" stdset="0">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <widget class="QFrame" name="kpiAlmacen">
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>92</height>
+            </size>
+           </property>
+           <property name="kpiCard" stdset="0">
+            <bool>true</bool>
+           </property>
+           <layout class="QVBoxLayout" name="kpi2Layout">
+            <property name="leftMargin">
+             <number>16</number>
+            </property>
+            <property name="topMargin">
+             <number>12</number>
+            </property>
+            <property name="rightMargin">
+             <number>16</number>
+            </property>
+            <property name="bottomMargin">
+             <number>12</number>
+            </property>
+            <item>
+             <widget class="QLabel" name="lblKpi2Title">
+              <property name="text">
+               <string>PRODUCTOS EN ALMACÉN</string>
+              </property>
+              <property name="kpiLabel" stdset="0">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="lblKpi2Val">
+              <property name="text">
+               <string>51 unidades</string>
+              </property>
+              <property name="kpiValue" stdset="0">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="lblKpi2Sub">
+              <property name="text">
+               <string>6 SKUs activos en catálogo</string>
+              </property>
+              <property name="kpiSub" stdset="0">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <widget class="QFrame" name="kpiAlert">
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>92</height>
+            </size>
+           </property>
+           <layout class="QVBoxLayout" name="kpi3Layout">
+            <property name="leftMargin">
+             <number>16</number>
+            </property>
+            <property name="topMargin">
+             <number>12</number>
+            </property>
+            <property name="rightMargin">
+             <number>16</number>
+            </property>
+            <property name="bottomMargin">
+             <number>12</number>
+            </property>
+            <item>
+             <widget class="QLabel" name="lblKpi3Title">
+              <property name="text">
+               <string>STOCK BAJO</string>
+              </property>
+              <property name="kpiLabel" stdset="0">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="lblKpi3Val">
+              <property name="text">
+               <string>2 productos</string>
+              </property>
+              <property name="kpiValue" stdset="0">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="lblKpi3Sub">
+              <property name="text">
+               <string>Requieren reabastecimiento</string>
+              </property>
+              <property name="kpiSub" stdset="0">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <widget class="QFrame" name="kpiVendedores">
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>92</height>
+            </size>
+           </property>
+           <property name="kpiCard" stdset="0">
+            <bool>true</bool>
+           </property>
+           <layout class="QVBoxLayout" name="kpi4Layout">
+            <property name="leftMargin">
+             <number>16</number>
+            </property>
+            <property name="topMargin">
+             <number>12</number>
+            </property>
+            <property name="rightMargin">
+             <number>16</number>
+            </property>
+            <property name="bottomMargin">
+             <number>12</number>
+            </property>
+            <item>
+             <widget class="QLabel" name="lblKpi4Title">
+              <property name="text">
+               <string>VENDEDORES ACTIVOS</string>
+              </property>
+              <property name="kpiLabel" stdset="0">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="lblKpi4Val">
+              <property name="text">
+               <string>3 en turno</string>
+              </property>
+              <property name="kpiValue" stdset="0">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="lblKpi4Sub">
+              <property name="text">
+               <string>4 registrados en sucursal</string>
+              </property>
+              <property name="kpiSub" stdset="0">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QTabWidget" name="tabWidget">
+         <property name="currentIndex">
+          <number>0</number>
+         </property>
+         <widget class="QWidget" name="tabInventario">
+          <attribute name="title">
+           <string>Almacén e Inventario</string>
+          </attribute>
+          <layout class="QVBoxLayout" name="invLayout">
+           <property name="spacing">
+            <number>14</number>
+           </property>
+           <property name="leftMargin">
+            <number>18</number>
+           </property>
+           <property name="topMargin">
+            <number>18</number>
+           </property>
+           <property name="rightMargin">
+            <number>18</number>
+           </property>
+           <property name="bottomMargin">
+            <number>18</number>
+           </property>
+           <item>
+            <layout class="QHBoxLayout" name="invToolbar">
+             <property name="spacing">
+              <number>10</number>
+             </property>
+             <item>
+              <widget class="QLineEdit" name="txtBuscarProducto">
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>36</height>
+                </size>
+               </property>
+               <property name="placeholderText">
+                <string>Buscar en almacén por SKU, nombre o plataforma...</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QComboBox" name="cmbFiltroCategoria">
+               <property name="minimumSize">
+                <size>
+                 <width>150</width>
+                 <height>36</height>
+                </size>
+               </property>
+               <item>
+                <property name="text">
+                 <string>Todas las categorías</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>PlayStation 5</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>Nintendo Switch</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>Xbox</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>Tarjetas Digitales</string>
+                </property>
+               </item>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnNuevoProducto">
+               <property name="minimumSize">
+                <size>
+                 <width>140</width>
+                 <height>36</height>
+                </size>
+               </property>
+               <property name="text">
+                <string>+ Nuevo producto</string>
+               </property>
+               <property name="primaryBtn" stdset="0">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnEditarProducto">
+               <property name="minimumSize">
+                <size>
+                 <width>95</width>
+                 <height>36</height>
+                </size>
+               </property>
+               <property name="text">
+                <string>Editar</string>
+               </property>
+               <property name="secondaryBtn" stdset="0">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnEliminarProducto">
+               <property name="minimumSize">
+                <size>
+                 <width>95</width>
+                 <height>36</height>
+                </size>
+               </property>
+               <property name="text">
+                <string>Eliminar</string>
+               </property>
+               <property name="dangerBtn" stdset="0">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <widget class="QTableWidget" name="tblInventario">
+             <property name="alternatingRowColors">
+              <bool>true</bool>
+             </property>
+             <property name="selectionBehavior">
+              <enum>QAbstractItemView::SelectRows</enum>
+             </property>
+             <property name="showGrid">
+              <bool>true</bool>
+             </property>
+             <attribute name="horizontalHeaderStretchLastSection">
+              <bool>true</bool>
+             </attribute>
+             <attribute name="verticalHeaderVisible">
+              <bool>false</bool>
+             </attribute>
+             <row/>
+             <row/>
+             <row/>
+             <row/>
+             <row/>
+             <row/>
+             <column>
+              <property name="text">
+               <string>SKU</string>
+              </property>
+             </column>
+             <column>
+              <property name="text">
+               <string>Producto</string>
+              </property>
+             </column>
+             <column>
+              <property name="text">
+               <string>Categoría</string>
+              </property>
+             </column>
+             <column>
+              <property name="text">
+               <string>Stock</string>
+              </property>
+             </column>
+             <column>
+              <property name="text">
+               <string>Precio</string>
+              </property>
+             </column>
+             <column>
+              <property name="text">
+               <string>Estado</string>
+              </property>
+             </column>
+             <item row="0" column="0">
+              <property name="text">
+               <string>GS-PS5-001</string>
+              </property>
+             </item>
+             <item row="0" column="1">
+              <property name="text">
+               <string>Spider-Man 2 (PS5)</string>
+              </property>
+             </item>
+             <item row="0" column="2">
+              <property name="text">
+               <string>PlayStation 5</string>
+              </property>
+             </item>
+             <item row="0" column="3">
+              <property name="text">
+               <string>6</string>
+              </property>
+             </item>
+             <item row="0" column="4">
+              <property name="text">
+               <string>$1,399</string>
+              </property>
+             </item>
+             <item row="0" column="5">
+              <property name="text">
+               <string>Disponible</string>
+              </property>
+             </item>
+             <item row="1" column="0">
+              <property name="text">
+               <string>GS-NSW-014</string>
+              </property>
+             </item>
+             <item row="1" column="1">
+              <property name="text">
+               <string>Zelda: Tears of the Kingdom</string>
+              </property>
+             </item>
+             <item row="1" column="2">
+              <property name="text">
+               <string>Nintendo Switch</string>
+              </property>
+             </item>
+             <item row="1" column="3">
+              <property name="text">
+               <string>4</string>
+              </property>
+             </item>
+             <item row="1" column="4">
+              <property name="text">
+               <string>$1,299</string>
+              </property>
+             </item>
+             <item row="1" column="5">
+              <property name="text">
+               <string>Stock bajo</string>
+              </property>
+             </item>
+             <item row="2" column="0">
+              <property name="text">
+               <string>GS-PS5-031</string>
+              </property>
+             </item>
+             <item row="2" column="1">
+              <property name="text">
+               <string>Control DualSense Blanco</string>
+              </property>
+             </item>
+             <item row="2" column="2">
+              <property name="text">
+               <string>Accesorios PS5</string>
+              </property>
+             </item>
+             <item row="2" column="3">
+              <property name="text">
+               <string>9</string>
+              </property>
+             </item>
+             <item row="2" column="4">
+              <property name="text">
+               <string>$1,499</string>
+              </property>
+             </item>
+             <item row="2" column="5">
+              <property name="text">
+               <string>Disponible</string>
+              </property>
+             </item>
+             <item row="3" column="0">
+              <property name="text">
+               <string>GS-NSW-045</string>
+              </property>
+             </item>
+             <item row="3" column="1">
+              <property name="text">
+               <string>Mario Kart 8 Deluxe</string>
+              </property>
+             </item>
+             <item row="3" column="2">
+              <property name="text">
+               <string>Nintendo Switch</string>
+              </property>
+             </item>
+             <item row="3" column="3">
+              <property name="text">
+               <string>2</string>
+              </property>
+             </item>
+             <item row="3" column="4">
+              <property name="text">
+               <string>$1,199</string>
+              </property>
+             </item>
+             <item row="3" column="5">
+              <property name="text">
+               <string>Stock bajo</string>
+              </property>
+             </item>
+             <item row="4" column="0">
+              <property name="text">
+               <string>GS-XBX-022</string>
+              </property>
+             </item>
+             <item row="4" column="1">
+              <property name="text">
+               <string>Halo Infinite (Xbox)</string>
+              </property>
+             </item>
+             <item row="4" column="2">
+              <property name="text">
+               <string>Xbox</string>
+              </property>
+             </item>
+             <item row="4" column="3">
+              <property name="text">
+               <string>5</string>
+              </property>
+             </item>
+             <item row="4" column="4">
+              <property name="text">
+               <string>$999</string>
+              </property>
+             </item>
+             <item row="4" column="5">
+              <property name="text">
+               <string>Disponible</string>
+              </property>
+             </item>
+             <item row="5" column="0">
+              <property name="text">
+               <string>GS-DIG-102</string>
+              </property>
+             </item>
+             <item row="5" column="1">
+              <property name="text">
+               <string>Tarjeta PlayStation $500</string>
+              </property>
+             </item>
+             <item row="5" column="2">
+              <property name="text">
+               <string>Tarjetas Digitales</string>
+              </property>
+             </item>
+             <item row="5" column="3">
+              <property name="text">
+               <string>25</string>
+              </property>
+             </item>
+             <item row="5" column="4">
+              <property name="text">
+               <string>$500</string>
+              </property>
+             </item>
+             <item row="5" column="5">
+              <property name="text">
+               <string>Disponible</string>
+              </property>
+             </item>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="tabVendedores">
+          <attribute name="title">
+           <string>Vendedores</string>
+          </attribute>
+          <layout class="QVBoxLayout" name="vendLayout">
+           <property name="spacing">
+            <number>14</number>
+           </property>
+           <property name="leftMargin">
+            <number>18</number>
+           </property>
+           <property name="topMargin">
+            <number>18</number>
+           </property>
+           <property name="rightMargin">
+            <number>18</number>
+           </property>
+           <property name="bottomMargin">
+            <number>18</number>
+           </property>
+           <item>
+            <layout class="QHBoxLayout" name="vendToolbar">
+             <property name="spacing">
+              <number>10</number>
+             </property>
+             <item>
+              <widget class="QLineEdit" name="txtBuscarVendedor">
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>36</height>
+                </size>
+               </property>
+               <property name="placeholderText">
+                <string>Buscar vendedor por nombre o ID...</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnNuevoVendedor">
+               <property name="minimumSize">
+                <size>
+                 <width>150</width>
+                 <height>36</height>
+                </size>
+               </property>
+               <property name="text">
+                <string>+ Nuevo vendedor</string>
+               </property>
+               <property name="primaryBtn" stdset="0">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnEditarVendedor">
+               <property name="minimumSize">
+                <size>
+                 <width>95</width>
+                 <height>36</height>
+                </size>
+               </property>
+               <property name="text">
+                <string>Editar</string>
+               </property>
+               <property name="secondaryBtn" stdset="0">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnDesactivarVendedor">
+               <property name="minimumSize">
+                <size>
+                 <width>110</width>
+                 <height>36</height>
+                </size>
+               </property>
+               <property name="text">
+                <string>Desactivar</string>
+               </property>
+               <property name="dangerBtn" stdset="0">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <widget class="QTableWidget" name="tblVendedores">
+             <property name="alternatingRowColors">
+              <bool>true</bool>
+             </property>
+             <property name="selectionBehavior">
+              <enum>QAbstractItemView::SelectRows</enum>
+             </property>
+             <attribute name="horizontalHeaderStretchLastSection">
+              <bool>true</bool>
+             </attribute>
+             <attribute name="verticalHeaderVisible">
+              <bool>false</bool>
+             </attribute>
+             <row/>
+             <row/>
+             <row/>
+             <row/>
+             <column>
+              <property name="text">
+               <string>ID</string>
+              </property>
+             </column>
+             <column>
+              <property name="text">
+               <string>Nombre completo</string>
+              </property>
+             </column>
+             <column>
+              <property name="text">
+               <string>Caja asignada</string>
+              </property>
+             </column>
+             <column>
+              <property name="text">
+               <string>Turno</string>
+              </property>
+             </column>
+             <column>
+              <property name="text">
+               <string>Ventas hoy</string>
+              </property>
+             </column>
+             <column>
+              <property name="text">
+               <string>Estado</string>
+              </property>
+             </column>
+             <item row="0" column="0">
+              <property name="text">
+               <string>VND-01</string>
+              </property>
+             </item>
+             <item row="0" column="1">
+              <property name="text">
+               <string>Carlos Mendoza Ruiz</string>
+              </property>
+             </item>
+             <item row="0" column="2">
+              <property name="text">
+               <string>Caja #01</string>
+              </property>
+             </item>
+             <item row="0" column="3">
+              <property name="text">
+               <string>Matutino</string>
+              </property>
+             </item>
+             <item row="0" column="4">
+              <property name="text">
+               <string>$8,290 MXN</string>
+              </property>
+             </item>
+             <item row="0" column="5">
+              <property name="text">
+               <string>Activo</string>
+              </property>
+             </item>
+             <item row="1" column="0">
+              <property name="text">
+               <string>VND-02</string>
+              </property>
+             </item>
+             <item row="1" column="1">
+              <property name="text">
+               <string>Fernanda López Silva</string>
+              </property>
+             </item>
+             <item row="1" column="2">
+              <property name="text">
+               <string>Caja #02</string>
+              </property>
+             </item>
+             <item row="1" column="3">
+              <property name="text">
+               <string>Matutino</string>
+              </property>
+             </item>
+             <item row="1" column="4">
+              <property name="text">
+               <string>$6,160 MXN</string>
+              </property>
+             </item>
+             <item row="1" column="5">
+              <property name="text">
+               <string>Activo</string>
+              </property>
+             </item>
+             <item row="2" column="0">
+              <property name="text">
+               <string>VND-03</string>
+              </property>
+             </item>
+             <item row="2" column="1">
+              <property name="text">
+               <string>Diego Ramírez Ortiz</string>
+              </property>
+             </item>
+             <item row="2" column="2">
+              <property name="text">
+               <string>Caja #01</string>
+              </property>
+             </item>
+             <item row="2" column="3">
+              <property name="text">
+               <string>Vespertino</string>
+              </property>
+             </item>
+             <item row="2" column="4">
+              <property name="text">
+               <string>$4,000 MXN</string>
+              </property>
+             </item>
+             <item row="2" column="5">
+              <property name="text">
+               <string>Activo</string>
+              </property>
+             </item>
+             <item row="3" column="0">
+              <property name="text">
+               <string>VND-04</string>
+              </property>
+             </item>
+             <item row="3" column="1">
+              <property name="text">
+               <string>Valeria Torres Cruz</string>
+              </property>
+             </item>
+             <item row="3" column="2">
+              <property name="text">
+               <string>Sin asignar</string>
+              </property>
+             </item>
+             <item row="3" column="3">
+              <property name="text">
+               <string>Fines de semana</string>
+              </property>
+             </item>
+             <item row="3" column="4">
+              <property name="text">
+               <string>$0 MXN</string>
+              </property>
+             </item>
+             <item row="3" column="5">
+              <property name="text">
+               <string>Descanso</string>
+              </property>
+             </item>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="tabVentas">
+          <attribute name="title">
+           <string>Historial de Ventas</string>
+          </attribute>
+          <layout class="QVBoxLayout" name="ventasLayout">
+           <property name="spacing">
+            <number>14</number>
+           </property>
+           <property name="leftMargin">
+            <number>18</number>
+           </property>
+           <property name="topMargin">
+            <number>18</number>
+           </property>
+           <property name="rightMargin">
+            <number>18</number>
+           </property>
+           <property name="bottomMargin">
+            <number>18</number>
+           </property>
+           <item>
+            <layout class="QHBoxLayout" name="ventasToolbar">
+             <property name="spacing">
+              <number>10</number>
+             </property>
+             <item>
+              <widget class="QComboBox" name="cmbPeriodo">
+               <property name="minimumSize">
+                <size>
+                 <width>180</width>
+                 <height>36</height>
+                </size>
+               </property>
+               <item>
+                <property name="text">
+                 <string>Hoy</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>Esta semana</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>Este mes</string>
+                </property>
+               </item>
+              </widget>
+             </item>
+             <item>
+              <spacer name="ventasSpacer">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>40</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnCorteCaja">
+               <property name="minimumSize">
+                <size>
+                 <width>130</width>
+                 <height>36</height>
+                </size>
+               </property>
+               <property name="text">
+                <string>Corte de caja</string>
+               </property>
+               <property name="secondaryBtn" stdset="0">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnExportarReporte">
+               <property name="minimumSize">
+                <size>
+                 <width>150</width>
+                 <height>36</height>
+                </size>
+               </property>
+               <property name="text">
+                <string>Exportar reporte</string>
+               </property>
+               <property name="primaryBtn" stdset="0">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <widget class="QTableWidget" name="tblVentas">
+             <property name="alternatingRowColors">
+              <bool>true</bool>
+             </property>
+             <property name="selectionBehavior">
+              <enum>QAbstractItemView::SelectRows</enum>
+             </property>
+             <attribute name="horizontalHeaderStretchLastSection">
+              <bool>true</bool>
+             </attribute>
+             <attribute name="verticalHeaderVisible">
+              <bool>false</bool>
+             </attribute>
+             <row/>
+             <row/>
+             <row/>
+             <column>
+              <property name="text">
+               <string>Folio</string>
+              </property>
+             </column>
+             <column>
+              <property name="text">
+               <string>Hora</string>
+              </property>
+             </column>
+             <column>
+              <property name="text">
+               <string>Vendedor</string>
+              </property>
+             </column>
+             <column>
+              <property name="text">
+               <string>Artículos</string>
+              </property>
+             </column>
+             <column>
+              <property name="text">
+               <string>Método de pago</string>
+              </property>
+             </column>
+             <column>
+              <property name="text">
+               <string>Total</string>
+              </property>
+             </column>
+             <item row="0" column="0">
+              <property name="text">
+               <string>TKT-0041</string>
+              </property>
+             </item>
+             <item row="0" column="1">
+              <property name="text">
+               <string>14:15</string>
+              </property>
+             </item>
+             <item row="0" column="2">
+              <property name="text">
+               <string>Carlos Mendoza Ruiz</string>
+              </property>
+             </item>
+             <item row="0" column="3">
+              <property name="text">
+               <string>3</string>
+              </property>
+             </item>
+             <item row="0" column="4">
+              <property name="text">
+               <string>Efectivo</string>
+              </property>
+             </item>
+             <item row="0" column="5">
+              <property name="text">
+               <string>$3,098 MXN</string>
+              </property>
+             </item>
+             <item row="1" column="0">
+              <property name="text">
+               <string>TKT-0040</string>
+              </property>
+             </item>
+             <item row="1" column="1">
+              <property name="text">
+               <string>13:42</string>
+              </property>
+             </item>
+             <item row="1" column="2">
+              <property name="text">
+               <string>Fernanda López Silva</string>
+              </property>
+             </item>
+             <item row="1" column="3">
+              <property name="text">
+               <string>1</string>
+              </property>
+             </item>
+             <item row="1" column="4">
+              <property name="text">
+               <string>Tarjeta</string>
+              </property>
+             </item>
+             <item row="1" column="5">
+              <property name="text">
+               <string>$1,499 MXN</string>
+              </property>
+             </item>
+             <item row="2" column="0">
+              <property name="text">
+               <string>TKT-0039</string>
+              </property>
+             </item>
+             <item row="2" column="1">
+              <property name="text">
+               <string>12:20</string>
+              </property>
+             </item>
+             <item row="2" column="2">
+              <property name="text">
+               <string>Carlos Mendoza Ruiz</string>
+              </property>
+             </item>
+             <item row="2" column="3">
+              <property name="text">
+               <string>2</string>
+              </property>
+             </item>
+             <item row="2" column="4">
+              <property name="text">
+               <string>Tarjeta</string>
+              </property>
+             </item>
+             <item row="2" column="5">
+              <property name="text">
+               <string>$2,298 MXN</string>
+              </property>
+             </item>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+   </layout>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

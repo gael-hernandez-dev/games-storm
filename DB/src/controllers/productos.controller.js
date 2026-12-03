@@ -1,8 +1,8 @@
-import { productoModel } from '../models/productos.model.js';
+import {productoModelo } from '../models/productos.model.js';
 
 export const obtenerProductos = async (req, res) => {
   try {
-    const productos = await productoModel.obtenerTodos();
+    const productos = await productoModelo.obtenerTodos();
     res.json(productos);
   } catch (error) {
     console.error(error);
@@ -12,7 +12,7 @@ export const obtenerProductos = async (req, res) => {
 
 export const obtenerProductoPorId = async (req, res) => {
   try {
-    const producto = await productoModel.obtenerPorId(req.params.id);
+    const producto = await productoModelo.obtenerPorId(req.params.id);
     if (!producto) {
       return res.status(404).json({ mensaje: 'Producto no encontrado' });
     }
@@ -25,7 +25,7 @@ export const obtenerProductoPorId = async (req, res) => {
 
 export const crearProducto = async (req, res) => {
   try {
-    const id_producto = await productoModel.crear(req.body);
+    const id_producto = await productoModelo.crear(req.body);
     res.status(201).json({ id_producto, mensaje: 'Producto creado correctamente' });
   } catch (error) {
     console.error(error);
@@ -35,7 +35,7 @@ export const crearProducto = async (req, res) => {
 
 export const actualizarProducto = async (req, res) => {
   try {
-    const actualizado = await productoModel.actualizar(req.params.id, req.body);
+    const actualizado = await productoModelo.actualizar(req.params.id, req.body);
     if (!actualizado) {
       return res.status(404).json({ mensaje: 'Producto no encontrado' });
     }
@@ -48,7 +48,7 @@ export const actualizarProducto = async (req, res) => {
 
 export const eliminarProducto = async (req, res) => {
   try {
-    const eliminado = await productoModel.eliminar(req.params.id);
+    const eliminado = await productoModelo.eliminar(req.params.id);
     if (!eliminado) {
       return res.status(404).json({ mensaje: 'Producto no encontrado' });
     }
