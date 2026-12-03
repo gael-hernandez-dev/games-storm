@@ -86,7 +86,9 @@ class LoginDialog(QDialog):
                 
         for caja in cajas:
             self.cmbCaja.addItem(f"Caja #{int(caja['numero_caja']):02d}", caja)
-            
+        
+        self.cmbCaja.setCurrentIndex(0)
+        
         if len(cajas) == 1:
             self.caja_actual = cajas[0]
             self.accept()
