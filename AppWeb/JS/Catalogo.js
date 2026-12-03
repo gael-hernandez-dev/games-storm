@@ -1,6 +1,6 @@
-import { cargarDatosCatalogo } from "./database.js";
+import { apiFetch, cargarDatosCatalogo, cerrarSesion, obtenerToken } from "./api.js";
 
-// Constantes de presentación compartidas por las tarjetas y el carrito de demostración.
+// Constantes de presentación compartidas por las tarjetas y el carrito.
 const FORMATEADOR_MONEDA = new Intl.NumberFormat("es-MX", {
     style: "currency",
     currency: "MXN"
@@ -52,6 +52,14 @@ class CarritoCompras {
     /** Inicia el carrito vacío; cada entrada guarda un ID y su cantidad. */
     constructor() {
         this.articulos = [];
+    }
+
+    /** Sustituye el carrito local por las líneas recuperadas de la cuenta. */
+    cargarDesdeBD(items) {
+        this.articulos = items.map((item) => ({
+            identificador: String(item.producto_id),
+            cantidad: Number(item.cantidad)
+        })).filter((item) => item.cantidad > 0);
     }
 
     /** Suma las unidades de todas las líneas del carrito. */
@@ -133,6 +141,7 @@ class CatalogoApp {
         this.busqueda = "";
         this.orden = "destacados";
         this.panelAbierto = null;
+        this.operacionesCarrito = new Set();
         this.elementos = this.obtenerElementos();
     }
 
@@ -155,14 +164,40 @@ class CatalogoApp {
             avisoCarritoVacio: document.getElementById("carrito-vacio"),
             contadorCarrito: document.getElementById("contador-carrito"),
             cantidadCarrito: document.getElementById("cantidad-carrito"),
-            totalCarrito: document.getElementById("total-carrito")
+            totalCarrito: document.getElementById("total-carrito"),
+            mensajeCarrito: document.getElementById("mensaje-carrito"),
+            avisoCompra: document.getElementById("aviso-compra"),
+            nombreUsuario: document.getElementById("nombre-usuario")
         };
     }
 
     async iniciar() {
         this.registrarEventos();
         this.dibujarCarrito();
-        await this.cargarCatalogo();
+        await Promise.all([this.cargarCatalogo(), this.cargarNombreUsuario()]);
+    }
+
+    /** Muestra en la navegación el nombre real de la cuenta autenticada. */
+    async cargarNombreUsuario() {
+        if (!obtenerToken()) {
+            return;
+        }
+
+        try {
+            const cliente = await apiFetch("/clientes/perfil");
+            this.elementos.nombreUsuario.textContent =
+                `Hola, ${cliente.nombre} ${cliente.apellidos}`.trim();
+            this.elementos.nombreUsuario.hidden = false;
+        } catch (error) {
+            if (error.status === 401 || error.status === 403) {
+                cerrarSesion();
+                return;
+            }
+
+            this.elementos.nombreUsuario.textContent = "No se pudo cargar el nombre";
+            this.elementos.nombreUsuario.hidden = false;
+            this.elementos.nombreUsuario.title = error.message;
+        }
     }
 
     /** Conecta eventos una sola vez; usa delegación en listas dinámicas. */
@@ -185,8 +220,8 @@ class CatalogoApp {
         });
         elementos.cuadricula.addEventListener("click", (evento) => {
             const boton = evento.target.closest("[data-agregar]");
-            if (boton && this.carrito.agregar(boton.dataset.agregar, this.productos)) {
-                this.dibujarCarrito();
+            if (boton) {
+                this.agregarProducto(boton.dataset.agregar);
             }
         });
         elementos.articulosCarrito.addEventListener("click", (evento) => {
@@ -194,17 +229,10 @@ class CatalogoApp {
             const botonCantidad = evento.target.closest("[data-cantidad]");
 
             if (botonQuitar) {
-                this.carrito.quitar(botonQuitar.dataset.quitar);
-                this.dibujarCarrito();
+                this.quitarArticulo(botonQuitar.dataset.quitar);
             } else if (botonCantidad) {
                 const cambio = Number(botonCantidad.dataset.cambio);
-                if (this.carrito.cambiarCantidad(
-                    botonCantidad.dataset.cantidad,
-                    cambio,
-                    this.productos
-                )) {
-                    this.dibujarCarrito();
-                }
+                this.cambiarCantidad(botonCantidad.dataset.cantidad, cambio);
             }
         });
 
@@ -235,6 +263,12 @@ class CatalogoApp {
             mensajeConexion.hidden = true;
             this.dibujarCatalogo();
             this.dibujarCarrito();
+            this.elementos.avisoCompra.textContent = obtenerToken()
+                ? "Tu carrito se guarda en tu cuenta. Las compras aún no están habilitadas."
+                : "Inicia sesión para guardar tu carrito. Las compras aún no están habilitadas.";
+            if (obtenerToken()) {
+                await this.cargarCarritoPersistido();
+            }
             return true;
         } catch (error) {
             mensajeConexion.textContent =
@@ -242,6 +276,145 @@ class CatalogoApp {
             mensajeConexion.hidden = false;
             return false;
         }
+    }
+
+    /** Guarda el artículo en la BD para clientes autenticados o en memoria para invitados. */
+    async agregarProducto(identificador) {
+        const producto = this.productos.find(
+            (elemento) => elemento.identificador === identificador
+        );
+        const articulo = this.carrito.articulos.find(
+            (elemento) => elemento.identificador === identificador
+        );
+
+        if (!producto || producto.stock < 1 || (articulo && articulo.cantidad >= producto.stock)) {
+            return;
+        }
+
+        if (!obtenerToken()) {
+            this.carrito.agregar(identificador, this.productos);
+            this.dibujarCarrito();
+            return;
+        }
+
+        if (this.operacionesCarrito.has(identificador)) {
+            return;
+        }
+        this.operacionesCarrito.add(identificador);
+
+        try {
+            const carrito = await apiFetch("/carrito/items", {
+                method: "POST",
+                body: JSON.stringify({ producto_id: Number(identificador), cantidad: 1 })
+            });
+            this.aplicarCarritoPersistido(carrito);
+            this.limpiarErrorCarrito();
+        } catch (error) {
+            this.mostrarErrorCarrito(error);
+        } finally {
+            this.operacionesCarrito.delete(identificador);
+        }
+    }
+
+    /** Solicita el carrito del cliente y refleja su contenido en el panel. */
+    async cargarCarritoPersistido() {
+        try {
+            const carrito = await apiFetch("/carrito");
+            this.aplicarCarritoPersistido(carrito);
+            this.limpiarErrorCarrito();
+            return true;
+        } catch (error) {
+            this.mostrarErrorCarrito(error);
+            return false;
+        }
+    }
+
+    /** Actualiza la vista con el formato de carrito que devuelve el backend. */
+    aplicarCarritoPersistido(carrito) {
+        if (!carrito || !Array.isArray(carrito.items)) {
+            throw new Error("El backend devolvió un carrito inválido.");
+        }
+
+        this.carrito.cargarDesdeBD(carrito.items);
+        this.dibujarCarrito();
+    }
+
+    /** Cambia la cantidad en el carrito local o en el carrito autenticado. */
+    async cambiarCantidad(identificador, cambio) {
+        if (!obtenerToken()) {
+            if (this.carrito.cambiarCantidad(identificador, cambio, this.productos)) {
+                this.dibujarCarrito();
+            }
+            return;
+        }
+
+        const articulo = this.carrito.articulos.find(
+            (elemento) => elemento.identificador === identificador
+        );
+        const producto = this.productos.find(
+            (elemento) => elemento.identificador === identificador
+        );
+        if (!articulo || !producto || !Number.isInteger(cambio) || cambio === 0) {
+            return;
+        }
+
+        const cantidad = articulo.cantidad + cambio;
+        if (cantidad > producto.stock) {
+            return;
+        }
+
+        try {
+            if (cantidad <= 0) {
+                await apiFetch(`/carrito/items/${encodeURIComponent(identificador)}`, {
+                    method: "DELETE"
+                });
+                await this.cargarCarritoPersistido();
+                return;
+            } else {
+                const carrito = await apiFetch(
+                    `/carrito/items/${encodeURIComponent(identificador)}`,
+                    { method: "PUT", body: JSON.stringify({ cantidad }) }
+                );
+                this.aplicarCarritoPersistido(carrito);
+            }
+            this.limpiarErrorCarrito();
+        } catch (error) {
+            this.mostrarErrorCarrito(error);
+        }
+    }
+
+    /** Elimina una línea de la BD o del carrito temporal del invitado. */
+    async quitarArticulo(identificador) {
+        if (!obtenerToken()) {
+            this.carrito.quitar(identificador);
+            this.dibujarCarrito();
+            return;
+        }
+
+        try {
+            await apiFetch(`/carrito/items/${encodeURIComponent(identificador)}`, {
+                method: "DELETE"
+            });
+            await this.cargarCarritoPersistido();
+        } catch (error) {
+            this.mostrarErrorCarrito(error);
+        }
+    }
+
+    mostrarErrorCarrito(error) {
+        if (error.status === 401 || error.status === 403) {
+            cerrarSesion();
+            return;
+        }
+
+        this.elementos.mensajeCarrito.textContent =
+            `No se pudo actualizar el carrito. ${error.message}`;
+        this.elementos.mensajeCarrito.hidden = false;
+    }
+
+    limpiarErrorCarrito() {
+        this.elementos.mensajeCarrito.hidden = true;
+        this.elementos.mensajeCarrito.textContent = "";
     }
 
     /** Filtra por texto/categoría, ordena y vuelve a pintar las tarjetas. */

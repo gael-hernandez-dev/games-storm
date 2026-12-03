@@ -21,6 +21,17 @@ export const obtenerClientePorId = async (req, res) => {
   }
 };
 
+export const obtenerMiPerfil = async (req, res) => {
+  try {
+    const cliente = await clienteModelo.obtenerPorId(req.auth.id);
+    if (!cliente) return res.status(404).json({ mensaje: 'Cliente no encontrado' });
+    res.json(cliente);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ mensaje: 'Error al obtener el perfil' });
+  }
+};
+
 export const actualizarMiPerfil = async (req, res) => {
   try {
     const actualizado = await clienteModelo.actualizar(req.auth.id, req.body);

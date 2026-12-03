@@ -12,7 +12,6 @@
     <link rel="stylesheet" href="../styles/estilosPerfil.css">
 </head>
 <body>
-    <!-- El perfil está disponible como vista de invitado mientras no exista una sesión. -->
     <header class="encabezado">
         <nav class="navegacion" aria-label="Navegación principal">
             <a class="marca" href="Catalogo.html" aria-label="GamesStorm, catálogo">
@@ -20,7 +19,7 @@
                 <span>GAMES<span class="marca-acento">STORM</span></span>
             </a>
             <!--Podria volver a pagina principal o ambas-->
-            <a class="navegacion-titulo" href="Catalogo.html">Volver al catálogo</a>
+            <a class="navegacion-titulo" href="Catalogo.html">Ir al catálogo</a>
         </nav>
     </header>
 
@@ -33,8 +32,7 @@
             </p>
         </header>
 
-        <!-- Mensaje y accesos que se muestran únicamente a usuarios sin sesión. -->
-        <section class="aviso-invitado" aria-labelledby="titulo-invitado">
+        <section id="aviso-invitado" class="aviso-invitado" aria-labelledby="titulo-invitado">
             <div class="icono-invitado" aria-hidden="true">♙</div>
             <div class="contenido-invitado">
                 <p class="texto-etiqueta">VISTA DE INVITADO</p>
@@ -44,7 +42,6 @@
                     cuando accedas con tu cuenta.
                 </p>
                 <div class="acciones-invitado">
-                    <!-- Ajusta estos destinos cuando se integren los módulos de autenticación. -->
                     <a class="boton-perfil boton-perfil-principal" href="Auth.html">
                         Iniciar sesión <span aria-hidden="true">→</span>
                     </a>
@@ -55,7 +52,11 @@
             </div>
         </section>
 
-        <!-- Las secciones muestran el contenido disponible después de autenticar al usuario. -->
+        <button id="btn-cerrar-sesion" class="boton-perfil boton-perfil-secundario" type="button" hidden>
+            Cerrar sesión
+        </button>
+        <p id="perfil-error" class="nota-bloqueada" role="alert" hidden></p>
+
         <div class="secciones-perfil">
             <section class="panel-perfil" aria-labelledby="titulo-datos">
                 <div class="encabezado-panel-perfil">
@@ -65,10 +66,10 @@
                         <h2 id="titulo-datos">Mis datos</h2>
                     </div>
                 </div>
-                <dl class="datos-perfil bloqueado">
-                    <div><dt>Nombre</dt><dd>Inicia sesión para consultar</dd></div>
-                    <div><dt>Correo</dt><dd>Inicia sesión para consultar</dd></div>
-                    <div><dt>Fecha de registro</dt><dd>Inicia sesión para consultar</dd></div>
+                <dl id="datos-perfil" class="datos-perfil bloqueado">
+                    <div><dt>Nombre</dt><dd id="perfil-nombre">Inicia sesión para consultar</dd></div>
+                    <div><dt>Correo</dt><dd id="perfil-correo">Inicia sesión para consultar</dd></div>
+                    <div><dt>Fecha de registro</dt><dd id="perfil-fecha">Inicia sesión para consultar</dd></div>
                 </dl>
                 <p class="nota-bloqueada">La información de tu cuenta se mantiene privada.</p>
             </section>
@@ -81,11 +82,10 @@
                         <h2 id="titulo-direcciones">Mis direcciones</h2>
                     </div>
                 </div>
-                <div class="estado-vacio bloqueado">
-                    <p class="icono-estado-vacio" aria-hidden="true">⌂</p>
-                    <p>Inicia sesión para ver o registrar tus direcciones.</p>
+                <div id="lista-direcciones" class="lista-direcciones">
+                    <p class="estado-vacio">Inicia sesión para ver tus direcciones guardadas.</p>
                 </div>
-                <a class="enlace-bloqueado" href="IniciarSesion.html">
+                <a id="link-login-direcciones" class="enlace-bloqueado" href="Auth.html">
                     Acceder para administrar direcciones <span aria-hidden="true">→</span>
                 </a>
             </section>
@@ -98,7 +98,7 @@
                         <h2 id="titulo-pedidos">Mis pedidos</h2>
                     </div>
                 </div>
-                <div class="tabla-pedidos bloqueado" role="region" aria-label="Pedidos de la cuenta">
+                <div id="tabla-pedidos" class="tabla-pedidos bloqueado" role="region" aria-label="Pedidos de la cuenta">
                     <table>
                         <thead>
                             <tr>
@@ -108,7 +108,7 @@
                                 <th scope="col">Total</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody id="lista-pedidos">
                             <tr>
                                 <td colspan="4">Inicia sesión para consultar tus pedidos.</td>
                             </tr>
@@ -126,5 +126,6 @@
         <span>© 2026 GamesStorm · Mi perfil</span>
         <a href="Catalogo.html">Seguir explorando el catálogo</a>
     </footer>
+    <script type="module" src="../JS/Perfil.js"></script>
 </body>
 </html>

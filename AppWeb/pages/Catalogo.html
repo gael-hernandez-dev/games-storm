@@ -20,7 +20,10 @@
                 <span>GAMES<span class="marca-acento">STORM</span></span>
             </a>
             <span class="navegacion-titulo">Catálogo de productos</span>
-            <a class="enlace-perfil" href="Perfil.html">Mi perfil</a>
+            <div class="acciones-cuenta">
+                <span id="nombre-usuario" class="nombre-usuario" aria-live="polite" hidden></span>
+                <a class="enlace-perfil" href="Perfil.html">Mi perfil</a>
+            </div>
         </nav>
     </header>
 
@@ -118,8 +121,11 @@
                 <span>Total</span>
                 <strong id="total-carrito">$0.00</strong>
             </div>
-            <p class="aviso-compra">El carrito es una vista previa. Las compras no están habilitadas.</p>
+            <p class="aviso-compra" id="aviso-compra">
+                Inicia sesión para guardar tu carrito. Las compras aún no están habilitadas.
+            </p>
         </div>
+        <p class="mensaje-conexion" id="mensaje-carrito" role="alert" hidden></p>
     </aside>
 
     <!-- Fondo compartido para cerrar cualquiera de los paneles -->
@@ -140,19 +146,13 @@
                 <a href="#productos">Todos los productos</a>
             </div>
             <div class="columna-pie">
-                <h2>Atención</h2>
-                <a href="">Contacto</a>
-                <a href="#informacion">Envíos y devoluciones</a>
-                <a href="#informacion">Preguntas frecuentes</a>
-            </div>
-            <div class="columna-pie">
                 <h2>Contáctanos</h2>
                 <a href="">hola@gamesstorm.example</a>
                 <p>Atención: lunes a viernes, 9:00–20:00</p>
             </div>
         </div>
         <div class="pie-inferior">
-            <span>© 2026 GamesStorm · Catálogo de demostración</span>
+            <span>© 2026 GamesStorm · Catálogo</span>
             <span>Precios expresados en pesos mexicanos (MXN)</span>
         </div>
     </footer>
