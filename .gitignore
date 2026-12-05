@@ -12,3 +12,5 @@ __pycache__/
 
 *.txt
 !requirements.txt
+
+DB/src/schema/seed_*.sql
